@@ -70,8 +70,8 @@ impl InputState {
     /// Bitmask of all currently-held buttons (bit `i` == button `i`).
     pub fn btn_mask(&self) -> u32 {
         let mut mask = 0;
-        for i in 0..BUTTON_COUNT {
-            if self.held[i] {
+        for (i, &held) in self.held.iter().enumerate() {
+            if held {
                 mask |= 1 << i;
             }
         }

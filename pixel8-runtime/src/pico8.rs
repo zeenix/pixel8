@@ -647,14 +647,14 @@ fn parse_png(bytes: &[u8]) -> Result<Assets> {
         .flags
         .copy_from_slice(&rom[0x3000..0x3000 + SPRITE_COUNT]);
     // music 0x3100..0x3200: four bytes per pattern.
-    for p in 0..MUSIC_COUNT {
+    for (p, pattern) in assets.music.iter_mut().enumerate() {
         let base = 0x3100 + p * 4;
-        assets.music[p] = music_from_mem([rom[base], rom[base + 1], rom[base + 2], rom[base + 3]]);
+        *pattern = music_from_mem([rom[base], rom[base + 1], rom[base + 2], rom[base + 3]]);
     }
     // sfx 0x3200..0x4300: 68 bytes per slot.
-    for s in 0..SFX_COUNT {
+    for (s, sfx) in assets.sfx.iter_mut().enumerate() {
         let base = 0x3200 + s * SFX_MEM_LEN;
-        assets.sfx[s] = sfx_from_mem(&rom[base..base + SFX_MEM_LEN]);
+        *sfx = sfx_from_mem(&rom[base..base + SFX_MEM_LEN]);
     }
 
     assets::validate(&assets)?;
@@ -1213,8 +1213,8 @@ mod tests {
         };
         let mut dest = Assets::default();
         // Fill SFX 0..8 so the import is forced to land at slot 8+.
-        for i in 0..8 {
-            dest.sfx[i].notes[0].volume = 1;
+        for sfx in &mut dest.sfx[..8] {
+            sfx.notes[0].volume = 1;
         }
         let sel = Selection {
             sprites: vec![],
