@@ -63,6 +63,13 @@ The easiest way to get this right is to let a tool insert the emoji for you. We 
 `prepare-commit-msg` hook, and it will prompt you to pick an emoji from the set on every commit. You
 can also browse the set in the web picker at <https://zeenix.github.io/gimoji/>.
 
+CI lints the commit messages of every pull request with [commitlint](https://commitlint.js.org/)
+and gimoji's shared configuration. The picker and CI both use
+[gimoji's list](https://github.com/zeenix/gimoji/blob/main/emojis.json), which includes a few extra
+emoji. Stick to the gitmoji set above even if CI accepts another emoji. CI also rejects a subject
+longer than 72 characters, the emoji included (commitlint counts most of them as two characters),
+and a body line longer than 74 characters, unless the line contains a URL.
+
 ### Legal Notice
 
 When contributing to this project, you **implicitly** declare that you:
