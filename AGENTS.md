@@ -150,6 +150,9 @@ Commit messages, atomic commits, and top-down module ordering are covered in
 - **Changelog-skip trailer**: end a commit message with a `Changelog: skip` git trailer to
   keep it out of the user-facing changelog (use for AI-workflow artifacts such as design docs
   and implementation plans).
+- **Commit emoji**: copy the gitmoji that starts a commit subject byte for byte from gimoji's
+  [`emojis.json`](https://raw.githubusercontent.com/zeenix/gimoji/refs/heads/main/emojis.json)
+  rather than typing it: some end with an invisible variation selector (U+FE0F).
 
 ## Docs index
 

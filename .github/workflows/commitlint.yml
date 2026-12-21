@@ -1,0 +1,32 @@
+# Lint the commit messages of pull requests with commitlint and gimoji's shared configuration,
+# against the rules that CONTRIBUTING.md describes.
+# https://commitlint.js.org/guides/ci-setup.html
+
+name: commitlint
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Validate PR commits with commitlint
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npm exec --yes \
+            --package @commitlint/cli \
+            --package @gimoji/commitlint-config-gimoji \
+            --package @gimoji/commitlint-plugin-gimoji \
+            -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
