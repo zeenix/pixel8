@@ -20,7 +20,7 @@ pixel8-runtime.workspace = true
 anyhow.workspace = true
 # `icy_sixel` (not `sixel`) keeps the sixel encoder pure Rust; the `sixel`
 # feature would pull in sixel-rs, a binding to the C libsixel.
-viuer = { version = "0.11", default-features = false, features = [
+viuer = { version = "0.15", default-features = false, features = [
     "icy_sixel",
 ] }
 # The same version viuer uses, so only one copy is built.
