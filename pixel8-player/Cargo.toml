@@ -20,7 +20,7 @@ window = ["dep:winit", "dep:softbuffer", "pixel8-runtime/audio"]
 pixel8-runtime.workspace = true
 anyhow.workspace = true
 evdev = { version = "0.13.2", optional = true }
-nix = { version = "0.31.3", features = ["ioctl", "poll"], optional = true }
+nix = { version = "0.32.0", features = ["ioctl", "poll"], optional = true }
 drm = { version = "0.15.0", optional = true }
 bytemuck = { version = "1.25.0", optional = true }
 winit = { workspace = true, optional = true }
