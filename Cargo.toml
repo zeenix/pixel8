@@ -43,9 +43,8 @@ wasmi = { version = "2.0", default-features = false, features = [
 winit = "0.30"
 # Default minus `webgpu`: that backend only exists for wasm targets,
 # and the console never compiles to wasm (the web player uses no GPU).
-wgpu = { version = "29", default-features = false, features = [
+wgpu = { version = "31", default-features = false, features = [
     "std",
-    "parking_lot",
     "wgsl",
     "vulkan",
     "gles",
