@@ -55,7 +55,7 @@ wgpu = { version = "29", default-features = false, features = [
 cpal = "0.18"
 crc32fast = "1"
 miniz_oxide = "0.9"
-pollster = "0.4"
+pollster = "1.0"
 serde_json = { version = "1.0.150", features = ["preserve_order"] }
 base64 = "0.23.0"
 
