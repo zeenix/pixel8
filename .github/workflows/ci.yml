@@ -16,7 +16,7 @@ jobs:
   fmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # .rustfmt.toml uses nightly-only options (wrap_comments,
       # imports_granularity), so formatting runs on nightly.
       - uses: dtolnay/rust-toolchain@master
@@ -40,7 +40,7 @@ jobs:
   clippy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -95,7 +95,7 @@ jobs:
     # six hours before anyone hears about it.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The cart-build tests run `cargo build --target
       # wasm32-unknown-unknown`, so that target's std must be present.
       - uses: dtolnay/rust-toolchain@stable
@@ -135,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # wasm32 std for the runtime's cart-build tests, same as the test job.
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -181,7 +181,7 @@ jobs:
     # (.github/workflows/deploy-site.yml); build it here so a broken book
     # is caught before merge.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install latest mdbook
         # Asked with the workflow's token: an anonymous lookup shares the runner's address and
         # its rate limit, and `-f`/`-e` stop the step at whichever request failed.
@@ -203,7 +203,7 @@ jobs:
     env:
       RUSTDOCFLAGS: -D warnings
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
