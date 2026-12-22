@@ -54,7 +54,7 @@ jobs:
       - name: Add the example carts to the bundle
         run: ./scripts/build-example-carts.sh dist/handheld/pixel8/carts
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pixel8-handheld
           path: dist/handheld
