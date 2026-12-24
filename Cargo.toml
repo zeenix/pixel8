@@ -5,6 +5,7 @@ members = [
     "pixel8-console",
     "pixel8-tui",
     "pixel8-web",
+    "pixel8-web-editor",
     "pixel8-player",
     "pixel8-runtime",
 ]

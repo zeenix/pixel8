@@ -70,9 +70,11 @@ jobs:
       # every featureless one live in the no-alsa job: their promise is to
       # build without the ALSA headers this job installs.
       - run: cargo clippy -p pixel8-console --no-default-features --features audio --all-targets -- -D warnings
-      # The workspace run checks pixel8-web for the host (how its rlib half is
-      # tested); it ships as wasm, so lint it for its real target too.
-      - run: cargo clippy -p pixel8-web --target wasm32-unknown-unknown -- -D warnings
+      # The workspace run checks the two web crates for the host (how their rlib
+      # halves are tested); they ship as wasm, so lint them for that target too.
+      - run: >-
+          cargo clippy -p pixel8-web -p pixel8-web-editor
+          --target wasm32-unknown-unknown -- -D warnings
       # Standalone crates outside the workspace: the example carts and the
       # runtime's fixture carts, linted for the wasm target they build for.
       # (Both default to it via their .cargo/config.toml; the explicit
