@@ -135,6 +135,18 @@ channel, headed by its SFX slot number and showing that SFX's notes inline —
 the pencil beside a slot jumps into the SFX editor, where the actual notes
 are authored. `Space` plays the pattern.
 
+## Drawing on a phone or tablet
+
+The console wants a mouse and a keyboard. For the sofa and the train there is
+the **[web editor](editor/index.html)**: the essentials of the sprite, map,
+sfx and music editors as a web page with controls that fit a finger. It opens
+the `assets.pixel8.json` of your project and saves one for you to put back. If
+the project is already open, the console automatically reloads the assets and
+restarts any running game. A single sprite or sound can go through the
+clipboard instead: what you copy in one of the two editors, you can paste in
+the other. The details are in
+[WEB_EDITOR.md](https://github.com/zeenix/pixel8/blob/main/docs/WEB_EDITOR.md).
+
 ## Running carts and the stats overlay
 
 While a game runs, `F1` toggles an overlay of the resource meters: CPU budget
