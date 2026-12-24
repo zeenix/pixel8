@@ -367,7 +367,7 @@ impl MusicPattern {
 }
 
 /// Cart metadata shown on the label and in the console.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Metadata {
     pub name: String,
     pub author: String,
@@ -385,7 +385,7 @@ impl Default for Metadata {
 }
 
 /// Everything a cart owns besides code: the complete asset bundle.
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Assets {
     pub meta: Metadata,
     pub sprites: SpriteSheet,
