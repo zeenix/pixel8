@@ -663,11 +663,7 @@ fn parse_png(bytes: &[u8]) -> Result<Assets> {
 
 /// Reassemble the cart ROM from a PICO-8 PNG: two bits per channel, A/R/G/B.
 fn rom_from_png(bytes: &[u8]) -> Result<Vec<u8>> {
-    let (w, h, rgba) = decode_png_rgba(bytes)?;
-    if w != PICO8_PNG_W || h != PICO8_PNG_H {
-        bail!("Not a PICO-8 cart PNG (expected {PICO8_PNG_W}x{PICO8_PNG_H}, got {w}x{h})");
-    }
-    let mut rom: Vec<u8> = rgba
+    let mut rom: Vec<u8> = decode_cart_png(bytes)?
         .as_chunks::<4>()
         .0
         .iter()
@@ -751,21 +747,21 @@ fn channel(b: u8) -> Option<u8> {
 // A small PNG decoder (8-bit RGBA, non-interlaced) for cart images
 // ---------------------------------------------------------------------------
 
-/// Decode an 8-bit RGBA, non-interlaced PNG to `(width, height, rgba)`.
-/// Just enough of the spec to read a PICO-8 cart image; richer PNGs are
-/// rejected with a clear message rather than mis-decoded.
-fn decode_png_rgba(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>)> {
+/// Decode a PICO-8 cart image, an 8-bit RGBA, non-interlaced PNG of a fixed
+/// size, to its RGBA bytes. Just enough of the spec to read one; other PNGs
+/// are rejected with a clear message rather than mis-decoded.
+fn decode_cart_png(bytes: &[u8]) -> Result<Vec<u8>> {
     if !bytes.starts_with(&PNG_SIG) {
         bail!("not a png file");
     }
     let mut rest = &bytes[8..];
-    let (mut width, mut height) = (0usize, 0usize);
     let mut idat = Vec::new();
     let mut have_ihdr = false;
     while rest.len() >= 12 {
         let len = u32::from_be_bytes(rest[0..4].try_into().unwrap()) as usize;
         let ctype = &rest[4..8];
-        if rest.len() < 12 + len {
+        // Not `12 + len`: a chunk can claim a length that overflows a 32-bit `usize`.
+        if rest.len() - 12 < len {
             bail!("truncated png chunk");
         }
         let data = &rest[8..8 + len];
@@ -774,14 +770,22 @@ fn decode_png_rgba(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>)> {
                 if len < 13 {
                     bail!("malformed png header");
                 }
-                width = u32::from_be_bytes(data[0..4].try_into().unwrap()) as usize;
-                height = u32::from_be_bytes(data[4..8].try_into().unwrap()) as usize;
+                let width = u32::from_be_bytes(data[0..4].try_into().unwrap()) as usize;
+                let height = u32::from_be_bytes(data[4..8].try_into().unwrap()) as usize;
                 let (bit_depth, color_type, interlace) = (data[8], data[9], data[12]);
                 if bit_depth != 8 || color_type != 6 {
                     bail!("unsupported png: need 8-bit rgba (a pico-8 cart png is)");
                 }
                 if interlace != 0 {
                     bail!("interlaced png is not supported");
+                }
+                // Before the image data is read, because any other picture can
+                // be huge, or claim to be.
+                if (width, height) != (PICO8_PNG_W, PICO8_PNG_H) {
+                    bail!(
+                        "Not a PICO-8 cart PNG \
+                         (expected {PICO8_PNG_W}x{PICO8_PNG_H}, got {width}x{height})"
+                    );
                 }
                 have_ihdr = true;
             }
@@ -794,12 +798,14 @@ fn decode_png_rgba(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>)> {
     if !have_ihdr {
         bail!("png has no header chunk");
     }
-    let raw = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&idat, 64 * 1024 * 1024)
-        .map_err(|e| anyhow!("png image data is corrupted: {e:?}"))?;
 
     const BPP: usize = 4;
-    let stride = width * BPP;
-    if raw.len() < height * (stride + 1) {
+    let (height, stride) = (PICO8_PNG_H, PICO8_PNG_W * BPP);
+    // A filter type goes before each row of pixels.
+    let size = height * (stride + 1);
+    let raw = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&idat, size)
+        .map_err(|e| anyhow!("png image data is corrupted: {e}"))?;
+    if raw.len() < size {
         bail!("png image data is truncated");
     }
     let mut out = vec![0u8; height * stride];
@@ -828,7 +834,7 @@ fn decode_png_rgba(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>)> {
             };
         }
     }
-    Ok((width, height, out))
+    Ok(out)
 }
 
 /// The PNG Paeth predictor.
@@ -1012,6 +1018,36 @@ mod tests {
         assert!(a.music[0].stop_at_end);
     }
 
+    #[test]
+    fn a_png_of_another_size_is_refused_before_its_data_is_read() {
+        for (w, h) in [(1080, 2400), (160, 204), (u32::MAX, u32::MAX)] {
+            assert_eq!(
+                refusal(&build_png(w, h, b"not a zlib stream")),
+                format!("Not a PICO-8 cart PNG (expected 160x205, got {w}x{h})")
+            );
+        }
+    }
+
+    #[test]
+    fn a_cart_png_must_have_all_of_its_pixels_and_no_more() {
+        let png = |len: usize| {
+            let idat = miniz_oxide::deflate::compress_to_vec_zlib(&vec![0; len], 6);
+            build_png(160, 205, &idat)
+        };
+        let size = 205 * (160 * 4 + 1);
+        assert!(parse_bytes(&png(size)).is_ok());
+        assert_eq!(refusal(&png(size - 1)), "png image data is truncated");
+        assert_eq!(
+            refusal(&png(size + 1)),
+            "png image data is corrupted: Output size exceeded the specified limit"
+        );
+    }
+
+    /// Why these bytes are not read as a cart.
+    fn refusal(bytes: &[u8]) -> String {
+        parse_bytes(bytes).err().unwrap().to_string()
+    }
+
     /// Encode a ROM into a 160x205 RGBA PNG the way PICO-8 does: two bits
     /// of each byte per A/R/G/B channel, filter-0 scanlines, zlib IDAT.
     fn build_pico8_png(rom: &[u8]) -> Vec<u8> {
@@ -1030,14 +1066,19 @@ mod tests {
             raw.extend_from_slice(&rgba[y * w * 4..(y + 1) * w * 4]);
         }
 
+        let idat = miniz_oxide::deflate::compress_to_vec_zlib(&raw, 6);
+        build_png(w as u32, h as u32, &idat)
+    }
+
+    /// An 8-bit RGBA PNG with this size in its header, around image data.
+    fn build_png(width: u32, height: u32, idat: &[u8]) -> Vec<u8> {
         let mut png = PNG_SIG.to_vec();
         let mut ihdr = Vec::new();
-        ihdr.extend((w as u32).to_be_bytes());
-        ihdr.extend((h as u32).to_be_bytes());
+        ihdr.extend(width.to_be_bytes());
+        ihdr.extend(height.to_be_bytes());
         ihdr.extend([8, 6, 0, 0, 0]);
         write_chunk(&mut png, *b"IHDR", &ihdr);
-        let idat = miniz_oxide::deflate::compress_to_vec_zlib(&raw, 6);
-        write_chunk(&mut png, *b"IDAT", &idat);
+        write_chunk(&mut png, *b"IDAT", idat);
         write_chunk(&mut png, *b"IEND", &[]);
         png
     }
