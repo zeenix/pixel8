@@ -2,8 +2,9 @@
 
 pub mod code;
 pub mod file_picker;
-pub mod history;
 pub mod map;
 pub mod music;
 pub mod sfx;
 pub mod sprite;
+
+pub use pixel8_runtime::history;

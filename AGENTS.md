@@ -77,8 +77,8 @@ The workspace excludes `examples/` (those are standalone wasm crates). Six membe
   `font`, `palette`, `vm` (wasmi + ABI linking + fuel metering), `input`, `audio`
   (4-ch synth + cpal layer behind the `audio` feature), `assets`, `project`, `cart`
   (PNG codec), `pico8` (importer), `ui`, `storage` (cart save-file key-value store),
-  `clipboard` (clipboard data model + native JSON codec), `wire` (serde codecs that
-  keep the JSON human-readable).
+  `clipboard` (clipboard data model + native JSON codec), `history` (undo and redo steps
+  for the editors), `wire` (serde codecs that keep the JSON human-readable).
 - **`pixel8-console/`** — the console: a library (shell + editors) plus the windowed
   desktop frontend. **The binary it builds is named `pixel8`, not `pixel8-console`.**
   `lib.rs` exports `shell.rs` (the mode machine), `builder.rs`, `webexport.rs`, `ui.rs`

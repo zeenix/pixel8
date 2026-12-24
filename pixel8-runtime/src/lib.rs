@@ -16,6 +16,7 @@ pub mod cart;
 pub mod clipboard;
 pub mod fb;
 pub mod font;
+pub mod history;
 pub mod input;
 pub mod palette;
 pub mod pico8;
