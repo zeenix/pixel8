@@ -76,6 +76,7 @@ $cards</div>
   arrows + z/x to play &middot; the cartridge images <em>are</em> the games:<br>
   save a .png and <code>load</code> it in the
   <a href="https://github.com/zeenix/pixel8">pixel8 console</a><br>
+  make your own art, on a phone too: <a href="../editor/">open the web editor</a><br>
   new here? <a href="../">read the tutorial book</a>
 </footer>
 </body>
