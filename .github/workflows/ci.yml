@@ -125,6 +125,14 @@ jobs:
       # runtime's dependency on the SDK resolves against the packaged copy
       # rather than whatever version crates.io last saw.
       - run: cargo package -p pixel8 -p pixel8-runtime
+      - name: Test the scripts of the web editor's page
+        run: node --test pixel8-web-editor/tests/*.js
+      # The web editor's page deploys to GitHub Pages from main, like the book;
+      # build it here so that a broken page is caught before merge.
+      - name: Build the web editor
+        run: |
+          for script in pixel8-web-editor/web/*.js; do node --check "$script"; done
+          ./scripts/build-web-editor.sh target/web-editor
 
   # The runtime, the frontends and the player all promise shapes that build on
   # a machine without ALSA: everything with `audio` off, the player with no

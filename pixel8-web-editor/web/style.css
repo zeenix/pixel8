@@ -1,0 +1,614 @@
+/* The look of the console: its 16 colors, a black canvas, dark grey panels, red bars and square
+   corners. What is chosen sits in a black box, as it does there. */
+
+:root {
+  --c0: #000000;
+  --c1: #1d2b53;
+  --c2: #7e2553;
+  --c3: #008751;
+  --c4: #ab5236;
+  --c5: #5f574f;
+  --c6: #c2c3c7;
+  --c7: #fff1e8;
+  --c8: #ff004d;
+  --c9: #ffa300;
+  --c10: #ffec27;
+  --c11: #00e436;
+  --c12: #29adff;
+  --c13: #83769c;
+  --c14: #ff77a8;
+  --c15: #ffccaa;
+
+  --panel: var(--c5);
+  --text: var(--c7);
+  --bar: var(--c8);
+  /* The console's white is too faint for small text on red. */
+  --bar-text: var(--c0);
+
+  --bar-size: 48px;
+  --tabs-size: 52px;
+  /* What a notch, round corners and the home bar of a phone take from the screen. */
+  --top: env(safe-area-inset-top, 0px);
+  --right: env(safe-area-inset-right, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px);
+
+  color-scheme: dark;
+}
+
+*, ::before, ::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--panel);
+  color: var(--text);
+  font: 14px/1.4 ui-monospace, monospace;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+canvas {
+  image-rendering: pixelated;
+}
+
+/* The parts that can be longer than their place scroll there. The page itself never does. */
+.scrolls {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c6) transparent;
+}
+
+/* ---- Controls ---- */
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button[aria-pressed="true"] {
+  background: var(--c0);
+  color: var(--c7);
+}
+
+/* This goes over all that says how a button looks. A swatch shows its ring at once instead. */
+button.down:not(.swatch) {
+  background: var(--c6) !important;
+  color: var(--c0) !important;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c10);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  button:enabled:hover:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* An icon above its name. */
+.tool {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.choices {
+  display: flex;
+}
+
+/* ---- The frame ---- */
+
+#app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+#bar {
+  flex: none;
+  display: flex;
+  height: calc(var(--bar-size) + var(--top));
+  padding: var(--top) var(--right) 0 var(--left);
+  background: var(--bar);
+  color: var(--bar-text);
+}
+
+#bar > .tool {
+  flex: none;
+  width: 48px;
+}
+
+.project {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.project > h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The work is not in a file yet. */
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--c7);
+}
+
+#tabs {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--tabs-size) + var(--bottom));
+  padding: 0 var(--right) var(--bottom) var(--left);
+  background: var(--bar);
+}
+
+#tabs > button {
+  flex: 1;
+}
+
+#main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  margin-bottom: calc(var(--tabs-size) + var(--bottom));
+}
+
+#loading {
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+}
+
+/* ---- A tab: a canvas and the controls for it ---- */
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* As high as the screen is wide, or what the controls leave. */
+.view {
+  flex: 0 1 100vw;
+  position: relative;
+  min-height: 0;
+}
+
+.view > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.controls {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+/* The gap is between the tools and the buttons that do something at once. */
+.tools {
+  display: flex;
+  gap: 12px;
+}
+
+.tools > div {
+  flex: auto;
+  display: flex;
+}
+
+.tools button {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  touch-action: none;
+}
+
+/* The lines between the swatches tell the dark grey one from the panel. */
+.swatch {
+  min-width: 0;
+  min-height: 40px;
+  box-shadow: inset 0 0 0 1px var(--c0);
+}
+
+.swatch[aria-pressed="true"] {
+  outline: 3px solid var(--c7);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--c0);
+}
+
+.swatch:focus-visible {
+  outline: 3px solid var(--c10);
+  box-shadow: inset 0 0 0 6px var(--c0);
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+}
+
+.sprite-number {
+  margin-right: auto;
+  padding: 0 8px;
+}
+
+.picker-head > .choices > button {
+  padding: 0 10px;
+}
+
+/* At least two and a half rows, so that it looks like there is more below. */
+.picker {
+  flex: 1 1 0;
+  min-height: calc(100vw / 16 * 2.5);
+  padding: 2px 0;
+  /* The sheet's size depends on the room, so a scrollbar that comes and goes would change it. */
+  scrollbar-gutter: stable;
+}
+
+.picker-cells {
+  position: relative;
+  margin: 0 auto;
+  background: var(--c0);
+  outline: 2px solid var(--c0);
+  isolation: isolate;
+}
+
+.picker-cells > canvas {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* Lines between the sprites, which show on dark and on light colors alike. */
+.picker-cells::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #484848 1px, transparent 1px) 0 0 / calc(100% / 16) 100%,
+    linear-gradient(#484848 1px, transparent 1px) 0 0 / 100% calc(100% / 16);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.picker-mark {
+  position: absolute;
+  z-index: 1;
+  outline: 2px solid var(--c7);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px var(--c0);
+  pointer-events: none;
+}
+
+/* A tablet has the width for all colors in a row. */
+@media (max-aspect-ratio: 9/10) and (min-width: 640px) {
+  .palette {
+    grid-template-columns: repeat(16, 1fr);
+  }
+}
+
+/* ---- Popups ---- */
+
+.popup {
+  position: fixed;
+  z-index: 2;
+  border: 2px solid var(--c0);
+  background: var(--c1);
+}
+
+.menu > button {
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 220px;
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  font-size: 16px;
+}
+
+.flags {
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+}
+
+/* Eight marks along the upper edge of the button for the flags. */
+.marks {
+  position: absolute;
+  inset: 1px 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.marks > i {
+  width: 4px;
+  height: 3px;
+  background: rgb(0 0 0 / 0.4);
+}
+
+.marks > .on {
+  background: var(--c7);
+}
+
+/* Lavender when off and red when on, as on the console. */
+.flag {
+  min-height: 52px;
+  background: var(--c13);
+  box-shadow: inset 0 0 0 1px var(--c0);
+  color: var(--c0);
+  font-size: 16px;
+}
+
+.flag[aria-pressed="true"] {
+  background: var(--c8);
+  color: var(--c0);
+}
+
+.flag[aria-pressed="mixed"] {
+  box-shadow: inset 0 0 0 1px var(--c0), inset 0 0 0 8px var(--c8);
+}
+
+/* ---- Dialogs and messages ---- */
+
+dialog {
+  width: min(420px, 100vw - 24px);
+  padding: 0;
+  border: 2px solid var(--c0);
+  background: var(--c1);
+  color: var(--text);
+}
+
+dialog:focus {
+  outline: none;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  max-height: 80dvh;
+}
+
+.box > h2 {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 16px;
+}
+
+/* A long text scrolls between the title and the buttons. */
+.box > .content {
+  padding: 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.content > p, .content > dl, .content dd {
+  margin: 0;
+}
+
+.content dt {
+  color: var(--c10);
+}
+
+.content dd + dt {
+  margin-top: 12px;
+}
+
+.box > .actions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.actions > button {
+  min-width: 88px;
+  padding: 0 16px;
+  background: var(--panel);
+  font-size: 16px;
+}
+
+.actions > button:last-child {
+  background: var(--bar);
+  color: var(--bar-text);
+}
+
+#toasts {
+  position: fixed;
+  inset: calc(var(--bar-size) + var(--top)) 0 auto;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--right) 0 var(--left);
+  pointer-events: none;
+}
+
+#toasts > p {
+  margin: 0;
+  padding: 8px 12px;
+  border: solid var(--c0);
+  border-width: 0 2px 2px;
+  background: var(--c7);
+  color: var(--c0);
+}
+
+#toasts > .failure {
+  background: var(--c9);
+}
+
+/* A text that only goes to the clipboard. An iPhone would zoom in on anything smaller. */
+.off-screen {
+  position: fixed;
+  top: 0;
+  left: -100vw;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ---- Wide screens: the canvas on the left, the controls on the right ---- */
+
+/* A window of exactly 9:10 is still an upright one, and only has the rules for those. The width of
+   a window can have a fraction, so the rules for a narrow one go up to just below 480 pixels. */
+
+@media (min-aspect-ratio: 90001/100000) and (min-width: 480px) {
+  #tabs {
+    position: static;
+    height: auto;
+    padding: 0;
+  }
+
+  #tabs > button {
+    width: 56px;
+  }
+
+  #main {
+    margin: 0;
+    padding: 0 var(--right) var(--bottom) var(--left);
+  }
+
+  .tab {
+    flex-direction: row;
+  }
+
+  .view {
+    flex: 1;
+  }
+
+  /* What a square canvas leaves, within limits. A low window scrolls them. */
+  .controls {
+    --least: 320px;
+    --width: clamp(var(--least), 100vw - 100vh + var(--bar-size), 528px);
+    flex: 0 0 var(--width);
+    overflow: hidden auto;
+    touch-action: pan-y;
+  }
+
+  .picker {
+    min-height: calc(var(--width) / 16 * 2.5);
+  }
+
+  #toasts {
+    justify-items: start;
+  }
+}
+
+@media (min-aspect-ratio: 90001/100000) and (min-width: 700px) {
+  #tabs {
+    margin-right: 16px;
+  }
+
+  /* The sheet at three screen pixels to one of its own, and a scrollbar. */
+  .controls {
+    --least: 400px;
+  }
+}
+
+/* ---- Small phones ---- */
+
+/* What a low screen has goes to the canvas first. */
+@media (max-height: 340px), (max-width: 479.98px) and (max-height: 540px) {
+  .tools button {
+    min-height: 44px;
+  }
+
+  .swatch {
+    min-height: 32px;
+  }
+}
+
+/* ---- Split screens ---- */
+
+/* A phone can show two apps at once. The canvas stays large enough to draw in, and the controls
+   scroll. */
+@media (max-width: 479.98px) and (max-height: 439px) {
+  #main .view {
+    flex: 0 0 60%;
+  }
+
+  #main .controls {
+    flex: 1 1 0;
+    overflow: hidden auto;
+    touch-action: pan-y;
+  }
+}
