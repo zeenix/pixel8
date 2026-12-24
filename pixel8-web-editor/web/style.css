@@ -245,6 +245,10 @@ button:disabled {
   touch-action: none;
 }
 
+.view > canvas.grab {
+  cursor: grab;
+}
+
 .controls {
   flex: 1 0 auto;
   display: flex;
@@ -350,6 +354,24 @@ button:disabled {
   outline-offset: -1px;
   box-shadow: 0 0 0 2px var(--c0);
   pointer-events: none;
+}
+
+/* The map is twice as wide as it is high, so its view takes all the height that there is, and the
+   sheet shows four rows, or less of them on a low screen. */
+@media (max-aspect-ratio: 9/10), (max-width: 479.98px) {
+  #tab-map .view {
+    flex: 1 1 0;
+  }
+
+  #tab-map .controls {
+    flex: none;
+  }
+
+  #tab-map .picker {
+    flex: none;
+    height: min(100vw / 16 * 4 + 4px, 100vh - 420px);
+    height: min(100vw / 16 * 4 + 4px, 100dvh - 420px);
+  }
 }
 
 /* A tablet has the width for all colors in a row. */
@@ -566,6 +588,11 @@ dialog::backdrop {
 
   .picker {
     min-height: calc(var(--width) / 16 * 2.5);
+  }
+
+  /* The map gets all the width that the controls can spare. */
+  #tab-map .controls {
+    --width: var(--least);
   }
 
   #toasts {

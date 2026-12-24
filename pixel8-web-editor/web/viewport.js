@@ -167,12 +167,14 @@ class Pad {
   }
 }
 
-// A pad that shows a grid of square cells, such as the pixels of a sprite.
-// One finger draws. Two fingers move and zoom it, and so do the middle button and the wheel of a
-// mouse.
+// A pad that shows a grid of square cells, such as the pixels of a sprite or the tiles of a map.
+// One finger draws, or moves the view after `setHand`. Two fingers move and zoom it, and so do the
+// middle button and the wheel of a mouse.
 class Viewport extends Pad {
   // `options`, besides those of a pad:
   // - `cells()`: the size of the grid, as [columns, rows].
+  // - `first`: how many cells to show in each direction at first, from the top left. Without it,
+  //   the view starts with the whole grid.
   // A stroke is told in cells, which can be off the grid. To paint them, `x(column)` and `y(row)`
   // are the canvas pixels where a cell starts.
   constructor(options) {
@@ -185,10 +187,17 @@ class Viewport extends Pad {
     this.left = 0;
     this.top = 0;
     // Whether the view shows the whole grid, and goes on to when its size changes.
-    this.fitted = true;
+    this.fitted = !options.first;
+    this.hand = false;
     // The lines of the grid, before they go onto the canvas.
     this.lines = document.createElement("canvas");
     this.canvas.addEventListener("wheel", (event) => this.wheel(event), { passive: false });
+  }
+
+  // Has one finger move the view instead of drawing.
+  setHand(on) {
+    this.hand = on;
+    this.canvas.classList.toggle("grab", on);
   }
 
   // Shows the whole grid.
@@ -265,10 +274,12 @@ class Viewport extends Pad {
   fill(width, height) {
     this.lines.width = this.canvas.width;
     this.lines.height = this.canvas.height;
+    const isNew = !this.width;
     const middle = this.gridPoint([this.width / 2, this.height / 2]);
     this.width = width;
     this.height = height;
     if (this.fitted) this.fit();
+    else if (isNew) this.place(Math.min(width, height) / this.options.first, [0, 0], [0, 0]);
     else this.place(this.scale, middle, [width / 2, height / 2]);
   }
 
@@ -306,7 +317,7 @@ class Viewport extends Pad {
   }
 
   begin(event) {
-    if (event.button === 0) {
+    if (!this.hand && event.button === 0) {
       super.begin(event);
       return;
     }

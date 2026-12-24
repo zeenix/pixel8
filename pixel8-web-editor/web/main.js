@@ -25,7 +25,7 @@
 // What tabs are made of: buttons, popups and toasts (ui.js), canvases to draw in (viewport.js), the
 // sheet to select a block of sprites (sheet.js) and the clipboard buttons (files.js).
 
-const TABS = [spritesTab];
+const TABS = [spritesTab, mapTab];
 
 const UNSAVED = "Not saved yet";
 
@@ -140,8 +140,8 @@ function menuItem(iconName, label, action) {
 function showHelp() {
   const topics = [
     ["One finger", "Draws with the tool you chose."],
-    ["Two fingers", `Move and zoom larger sprites. What the first finger drew on the way is taken
-      back.`],
+    ["Two fingers", `Move and zoom the map and larger sprites. What the first finger drew on the way
+      is taken back.`],
     ["Your work", `The browser keeps it for your next visit, but can also throw it away. Save gives
       you an ${FILE_NAME} for the folder of your project.`],
   ];

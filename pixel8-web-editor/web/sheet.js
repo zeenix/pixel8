@@ -9,13 +9,13 @@ function refreshSheet() {
   blit(wasm.pixel8_edit_sheet_picture(), sheetPicture);
 }
 
-// Selects a block of sprites by its top left cell.
+// Selects a block of sprites by its top left cell, for the sprites tab and the map tab alike.
 function selectBlock(column, row, size) {
   wasm.pixel8_edit_select(column, row, size);
   refresh();
 }
 
-// Selects the block of sprites to draw in. A tab makes one for itself and
+// Selects the block of sprites to draw in and to place on the map. A tab makes one for itself and
 // puts its two parts where it likes: `head`, with the sprite's number and the sizes of a block, and
 // `sheet`, the sprites in 16 columns, which scroll. The style sheet makes `sheet` at least two and
 // a half rows high, so that it looks like there is more below.
