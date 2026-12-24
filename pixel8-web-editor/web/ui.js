@@ -1,5 +1,5 @@
 "use strict";
-// The pieces that all tabs are made of: buttons, popups, dialogs and toasts.
+// The pieces that all tabs are made of: buttons, steppers, popups, dialogs and toasts.
 
 // Makes an element. An attribute that is a function listens to the event of that name; one that is
 // false, null or undefined is left out. Children that are strings become text, never markup.
@@ -51,6 +51,78 @@ function choices(name, options, choose) {
   return { node, show };
 }
 
+// A number between two buttons, with its name below. The buttons call `step` with -1 or 1, again
+// and again while they are held, and then `done` once. `done(true)` asks for these steps to be
+// taken back, because the touch went on to scroll the page. `hints` says what the buttons do.
+// `show(number, atStart, atEnd)` sets the number and turns off a button that has nowhere to go.
+// `letGo()` has a button that is held do no more.
+function stepper(name, hints, step, done) {
+  const value = el("output", { "aria-label": name });
+  const less = stepButton("minus", hints[0], () => step(-1), done);
+  const more = stepButton("plus", hints[1], () => step(1), done);
+  const node = el("div", { class: "stepper", role: "group", "aria-label": name },
+    less.node, el("div", { class: "captioned" }, value, el("span", {}, name)), more.node);
+  const show = (number, atStart, atEnd) => {
+    value.textContent = String(number);
+    less.node.disabled = atStart;
+    more.node.disabled = atEnd;
+  };
+  const letGo = () => {
+    less.letGo();
+    more.letGo();
+  };
+  return { node, show, letGo };
+}
+
+function stepButton(iconName, hint, step, done) {
+  let timer = 0;
+  let stepped = false;
+  let isHeld = false;
+  const letGo = (isCancelled = false) => {
+    clearTimeout(timer);
+    if (!isHeld) return;
+    isHeld = false;
+    done(isCancelled);
+  };
+  const repeat = (wait) => {
+    isHeld = true;
+    step();
+    // A button that has been turned off may not hear that it is let go.
+    if (node.disabled) letGo();
+    else timer = setTimeout(repeat, wait, REPEAT_EVERY);
+  };
+  const node = el("button", {
+    type: "button", title: hint, "aria-label": hint,
+    pointerdown(event) {
+      // Some browsers also tell a button that is turned off.
+      if (event.button !== 0 || node.disabled) return;
+      stepped = true;
+      repeat(REPEAT_AFTER);
+    },
+    pointerup: () => letGo(),
+    pointerleave: () => letGo(),
+    pointercancel: () => letGo(true),
+    // A pointer has made its step already. A key or a screen reader clicks without one.
+    click(event) {
+      if (event.detail === 0 || !stepped) {
+        step();
+        done(false);
+      }
+      stepped = false;
+    },
+  }, icon(iconName));
+  // What another finger or a key does is not a part of these steps.
+  for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => letGo(), true);
+  return { node, letGo };
+}
+
+// A button that turns something on and off, with a box in front of its name that shows which.
+// `setPressed` sets it.
+function toggleButton(label, hint, action) {
+  return el("button", { type: "button", class: "toggle", title: hint, click: action },
+    el("span", {}, label));
+}
+
 // The tools of a tab in a row, and after a gap the buttons that do something at once.
 function toolRow(tools, ...actions) {
   const node = el("div", { class: "tools" }, tools.node);
@@ -67,6 +139,10 @@ const DRAWING_TOOLS = [
   { value: ERASE, icon: "eraser", label: "Erase", hint: "Erase" },
   { value: FILL, icon: "fill", label: "Fill", hint: "Fill an area" },
 ];
+
+// How long a held step button waits before it repeats, and then between steps, in milliseconds.
+const REPEAT_AFTER = 400;
+const REPEAT_EVERY = 90;
 
 // How far the two taps of a double tap are from each other at most, in milliseconds and in pixels.
 const DOUBLE_TAP_TIME = 300;
@@ -179,7 +255,7 @@ addEventListener("pointerdown", (event) => {
 }, true);
 
 // Leaves the keyboard's focus where it is when a mouse presses a button, so that the space bar
-// does not press that button again.
+// plays a sound instead of pressing that button again.
 addEventListener("mousedown", (event) => {
   if (event.target.closest("button")) event.preventDefault();
 });

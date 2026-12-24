@@ -140,8 +140,43 @@ button:disabled {
   white-space: nowrap;
 }
 
-.choices {
+/* The box is empty when the button is off, and filled when it is on. */
+.toggle {
+  gap: 8px;
+  padding: 0 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.toggle::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid;
+}
+
+.toggle[aria-pressed="true"]::before {
+  background: var(--on, var(--c11));
+}
+
+.choices, .stepper {
   display: flex;
+}
+
+/* A number with a word below it that says what it is. */
+.captioned {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 5ch;
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+.captioned > output {
+  font-size: 16px;
 }
 
 /* ---- The frame ---- */
@@ -622,6 +657,303 @@ dialog::backdrop {
   .swatch {
     min-height: 32px;
   }
+}
+
+@media (max-width: 370px), (min-aspect-ratio: 90001/100000) and (max-width: 699.98px) {
+  .toggle {
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+}
+
+/* ---- What the SFX tab and the music tab share ---- */
+
+/* The graph and the patterns take all the room that the controls leave. */
+@media (max-aspect-ratio: 9/10), (max-width: 479.98px) {
+  #tab-sfx .view, #tab-music .view {
+    flex: 1 1 0;
+  }
+
+  #tab-sfx .controls, #tab-music .controls {
+    flex: none;
+  }
+}
+
+@media (min-aspect-ratio: 90001/100000) and (min-width: 480px) {
+  #tab-sfx .controls, #tab-music .controls {
+    --width: var(--least);
+  }
+}
+
+.play {
+  min-height: 48px;
+  background: var(--c11);
+  color: var(--c0);
+}
+
+/* The yellow of all that is heard. */
+.play.on {
+  background: var(--c10);
+}
+
+/* The line has the color of the waveform's bars in the graph, or of the channel's bars in the
+   patterns. Its bright edge sets off the dark ones from the panel. */
+.waveform, .channel {
+  flex: 1;
+  border-bottom: 4px solid var(--color);
+  box-shadow: inset 0 -2px color-mix(in srgb, var(--color), white);
+}
+
+/* Its frame shows on the black of the graph and the patterns, too. */
+.sfx-picker {
+  display: flex;
+  flex-direction: column;
+  width: min(100vw, 484px);
+  border-color: var(--panel);
+}
+
+.sfx-picker > [aria-pressed="false"] {
+  background: var(--panel);
+}
+
+/* Its rows get lower in a low window, down to where a number and a picture just fit. */
+.sfx-grid {
+  position: relative;
+  flex: 0 1 296px;
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  min-height: 240px;
+}
+
+.sfx-grid > button {
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-width: 0;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.sfx-grid > .unused {
+  color: var(--c6);
+}
+
+.sfx-grid i {
+  width: 32px;
+  height: 16px;
+}
+
+/* The pictures of all of the buttons. */
+.sfx-grid > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---- The SFX tab ---- */
+
+/* It lies over an empty graph and lets the finger through. */
+.graph-hint {
+  position: absolute;
+  inset: 0;
+  width: 24ch;
+  height: fit-content;
+  margin: auto;
+  color: var(--c6);
+  font-size: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.waveforms, .sound-bar {
+  display: flex;
+}
+
+.waveform {
+  min-width: 0;
+}
+
+.piano {
+  display: flex;
+  flex: none;
+  height: clamp(92px, 18vh, 160px);
+  height: clamp(92px, 18dvh, 160px);
+  touch-action: none;
+}
+
+.keys {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.key {
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  padding-bottom: 6px;
+  background: var(--c7);
+  box-shadow: inset 0 0 0 1px var(--c0);
+  color: var(--c0);
+}
+
+.key.black {
+  position: absolute;
+  /* A key that is turned off is see-through, which puts it above those before it. */
+  z-index: 1;
+  top: 0;
+  left: calc(var(--at) * 100% / 7 - 16px);
+  width: 32px;
+  height: 52%;
+  background: var(--c0);
+}
+
+.sound-bar > .play {
+  flex: 1;
+}
+
+.slot {
+  gap: 4px;
+  padding: 0 6px;
+}
+
+/* ---- The music tab ---- */
+
+.patterns {
+  container-type: size;
+  display: grid;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  background: var(--c0);
+  touch-action: none;
+}
+
+.pattern {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  min-width: 0;
+  min-height: 0;
+  font-size: 12px;
+  font-size: clamp(12px, min(3.4cqw, 5cqh), 22px);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pattern.unused {
+  color: #8a8a8a;
+}
+
+.pattern[aria-selected="true"] {
+  outline: 2px solid var(--c7);
+  outline-offset: -2px;
+  background: var(--c1);
+  color: var(--c7);
+}
+
+.pattern.heard {
+  background: var(--c10);
+  color: var(--c0);
+}
+
+/* Brackets around the patterns of a loop, and a red one where the music stops. */
+.pattern.start::before, .pattern.back::after, .pattern.stop::after {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 3px;
+  width: 4px;
+  border: solid var(--c11);
+  border-width: 2px 0 2px 2px;
+}
+
+.pattern.back::after, .pattern.stop::after {
+  inset: 4px 3px 4px auto;
+  border-width: 2px 2px 2px 0;
+}
+
+.pattern.stop::after {
+  border-color: var(--c8);
+}
+
+.pattern.heard::before, .pattern.heard::after {
+  border-color: var(--c0);
+}
+
+/* A bar for each channel, in its color where the channel is on. */
+.bars {
+  display: flex;
+  gap: 1px;
+}
+
+.bars > i {
+  width: 0.2em;
+  height: 0.75em;
+  background: #333333;
+}
+
+.bars > .on {
+  background: var(--color);
+}
+
+.pattern.heard .bars > i {
+  background: rgb(0 0 0 / 0.2);
+}
+
+.pattern.heard .bars > .on {
+  background: var(--c0);
+}
+
+@container (min-height: 440px) {
+  .pattern {
+    flex-direction: column;
+    gap: 0.4em;
+  }
+
+  .bars > i {
+    width: 0.35em;
+  }
+}
+
+.channels, .flow {
+  display: flex;
+}
+
+.channel {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 68px;
+  line-height: 1;
+}
+
+.thumb {
+  position: relative;
+  display: flex;
+}
+
+.thumb > canvas {
+  width: 64px;
+  height: 32px;
+}
+
+/* Where the channel is in its SFX. */
+.thumb.heard::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--step) * 100% / 32);
+  width: 2px;
+  background: var(--c10);
+}
+
+.flow > .toggle {
+  flex: 1;
+}
+
+.flow > .toggle:last-child {
+  --on: var(--c8);
 }
 
 /* ---- Split screens ---- */

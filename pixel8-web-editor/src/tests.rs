@@ -18,7 +18,7 @@ use pixel8_runtime::{
     clipboard::{self, ClipboardPayload},
     project,
 };
-use std::{fs, path::Path, slice};
+use std::{collections::BTreeSet, fs, path::Path, slice};
 
 #[test]
 fn example_assets_are_saved_byte_for_byte() {
@@ -115,6 +115,21 @@ fn the_exports_hand_bytes_in_and_out() {
     assert_eq!(pixel8_edit_copy(9), 0);
     assert_eq!(pixel8_edit_output_len(), 0);
     assert!(pixel8_edit_input(u32::MAX).is_null());
+}
+
+/// The page calls the exports by name, which no compiler checks.
+#[test]
+fn the_page_calls_exactly_the_exports() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut called = BTreeSet::new();
+    for entry in fs::read_dir(root.join("web")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "js") {
+            called.extend(export_names(&fs::read_to_string(path).unwrap()));
+        }
+    }
+    let exported = export_names(&fs::read_to_string(root.join("src/exports.rs")).unwrap());
+    assert_eq!(called, exported);
 }
 
 #[test]
@@ -534,6 +549,14 @@ fn output() -> Vec<u8> {
     // SAFETY: the output stays in place until the next call that fills it, and it is copied
     // before any other call.
     unsafe { slice::from_raw_parts(ptr, len as usize) }.to_vec()
+}
+
+/// The names in a source text that start as the ones of the exports do.
+fn export_names(text: &str) -> BTreeSet<String> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .filter(|word| word.starts_with("pixel8_edit_"))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// A document with something on each tab.

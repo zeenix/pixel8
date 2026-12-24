@@ -19,6 +19,9 @@ let saveIsCertain = true;
 // highest count knows best.
 let saveCount = 0;
 
+// Counts the documents that have been opened, for the editors to notice that there is another one.
+let documentCount = 0;
+
 function isUnsaved() {
   return kept.text !== savedText;
 }
@@ -38,6 +41,7 @@ function setSaved(text, isCertain = true) {
 function documentReplaced(handle = null, bytes = null) {
   // Other pages may still have that one. They have to know what is in its file.
   store();
+  documentCount++;
   stored = neverStored();
   linkedFile = handle && { handle, bytes, wanted: null };
   refresh();

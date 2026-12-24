@@ -57,6 +57,11 @@ class Pad {
     this.penIsDown = false;
   }
 
+  // Has the fingers that are down do no more until all are up.
+  rest() {
+    if (this.fingers.size) this.gesture = "rest";
+  }
+
   // The canvas pixels that make up a length in CSS pixels.
   px(length) {
     return Math.round(length * this.density);
