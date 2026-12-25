@@ -542,8 +542,8 @@ impl SfxEditor {
                 None
             }
         });
-        let len = note_rows(s.loop_start, s.loop_end);
-        let loops = s.loop_end > s.loop_start || s.loop_start > 0;
+        let len = s.step_count();
+        let loops = s.loops() || s.loop_start > 0;
         for (half, &x) in COL_X.iter().enumerate() {
             let nx = x + 5; // note-cell origin, clear of the step gutter
             fb.rectfill(x - 5, STEP_Y - 1, x + 37, 118, col::BLACK);
@@ -685,17 +685,6 @@ fn recolor_box(fb: &mut Framebuffer, x: i32, from: u8, to: u8) {
                 fb.pset(xx, yy, to);
             }
         }
-    }
-}
-
-/// The playable step count of an SFX (loop end, LEN marker, or the full 32).
-fn note_rows(loop_start: u8, loop_end: u8) -> usize {
-    if loop_end > loop_start {
-        loop_end as usize
-    } else if loop_start > 0 {
-        loop_start as usize
-    } else {
-        SFX_LEN
     }
 }
 

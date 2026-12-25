@@ -364,7 +364,7 @@ impl MusicEditor {
             let head = (playing == Some(self.pattern))
                 .then_some(steps[ch])
                 .flatten();
-            let total = note_rows(sfx.loop_start, sfx.loop_end);
+            let total = sfx.step_count();
             // Scroll the window so the playhead stays visible during playback.
             let max_first = total.saturating_sub(MAX_ROWS);
             let first = head.map_or(0, |h| h.saturating_sub(MAX_ROWS / 2).min(max_first));
@@ -436,8 +436,7 @@ impl MusicEditor {
                 let cell = *n as usize;
                 let cx = G_X + (cell % 8) as i32 * G_CELL_W;
                 let cy = G_Y + (cell / 8) as i32 * G_CELL_H;
-                let sfx = &assets.sfx[cell];
-                let total = note_rows(sfx.loop_start, sfx.loop_end).max(1) as i32;
+                let total = assets.sfx[cell].step_count().max(1) as i32;
                 let off = (*step as i32 * (G_CELL_W - 2) / total).clamp(0, G_CELL_W - 2);
                 fb.line(cx + off, cy, cx + off, cy + G_CELL_H - 2, col::WHITE);
             }
@@ -490,17 +489,6 @@ fn recolor_flow(fb: &mut Framebuffer, x0: i32, x1: i32, on: bool) {
                 fb.pset(x, y, to);
             }
         }
-    }
-}
-
-/// The playable step count of an SFX (loop end, LEN marker, or the full 32).
-fn note_rows(loop_start: u8, loop_end: u8) -> usize {
-    if loop_end > loop_start {
-        loop_end as usize
-    } else if loop_start > 0 {
-        loop_start as usize
-    } else {
-        SFX_LEN
     }
 }
 
@@ -664,13 +652,6 @@ mod tests {
         assert_eq!(a.music[ed.pattern].channels[1], Some(12));
         ed.key(Key::Char('z'), ctrl(false), &mut a, &dummy());
         assert_eq!(a.music[ed.pattern].channels[1], None, "undo clears it");
-    }
-
-    #[test]
-    fn note_rows_handles_loop_len_and_full() {
-        assert_eq!(note_rows(0, 0), SFX_LEN); // no loop, no LEN -> full
-        assert_eq!(note_rows(8, 0), 8); // LEN marker
-        assert_eq!(note_rows(2, 6), 6); // loop range -> end
     }
 
     #[test]
