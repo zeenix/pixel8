@@ -21,6 +21,7 @@ In [the repository's `docs/`](https://github.com/zeenix/pixel8/tree/main/docs):
 | [LIMITS.md](https://github.com/zeenix/pixel8/blob/main/docs/LIMITS.md) | exact accounting of the 128 K budgets |
 | [CART_FORMAT.md](https://github.com/zeenix/pixel8/blob/main/docs/CART_FORMAT.md) | how a PNG cartridge is laid out, chunk by chunk |
 | [WEB_EXPORT.md](https://github.com/zeenix/pixel8/blob/main/docs/WEB_EXPORT.md) | how the single-file web player works |
+| [WEB_EDITOR.md](https://github.com/zeenix/pixel8/blob/main/docs/WEB_EDITOR.md) | the web editor for phones and tablets: gestures, files, limitations |
 | [PICO8_IMPORT.md](https://github.com/zeenix/pixel8/blob/main/docs/PICO8_IMPORT.md) | the PICO-8 asset mapping, in detail |
 | [HANDHELD.md](https://github.com/zeenix/pixel8/blob/main/docs/HANDHELD.md) | putting the player on retro handhelds |
 | [TUI.md](https://github.com/zeenix/pixel8/blob/main/docs/TUI.md) | the terminal frontend: sixels, input protocols, tuning |

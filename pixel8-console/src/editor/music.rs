@@ -364,7 +364,8 @@ impl MusicEditor {
             let head = (playing == Some(self.pattern))
                 .then_some(steps[ch])
                 .flatten();
-            let total = note_rows(sfx.loop_start, sfx.loop_end);
+            // A loop that ends past the last step only makes the pattern longer.
+            let total = sfx.step_count().min(SFX_LEN);
             // Scroll the window so the playhead stays visible during playback.
             let max_first = total.saturating_sub(MAX_ROWS);
             let first = head.map_or(0, |h| h.saturating_sub(MAX_ROWS / 2).min(max_first));
@@ -436,8 +437,7 @@ impl MusicEditor {
                 let cell = *n as usize;
                 let cx = G_X + (cell % 8) as i32 * G_CELL_W;
                 let cy = G_Y + (cell / 8) as i32 * G_CELL_H;
-                let sfx = &assets.sfx[cell];
-                let total = note_rows(sfx.loop_start, sfx.loop_end).max(1) as i32;
+                let total = assets.sfx[cell].step_count().clamp(1, SFX_LEN) as i32;
                 let off = (*step as i32 * (G_CELL_W - 2) / total).clamp(0, G_CELL_W - 2);
                 fb.line(cx + off, cy, cx + off, cy + G_CELL_H - 2, col::WHITE);
             }
@@ -490,17 +490,6 @@ fn recolor_flow(fb: &mut Framebuffer, x0: i32, x1: i32, on: bool) {
                 fb.pset(x, y, to);
             }
         }
-    }
-}
-
-/// The playable step count of an SFX (loop end, LEN marker, or the full 32).
-fn note_rows(loop_start: u8, loop_end: u8) -> usize {
-    if loop_end > loop_start {
-        loop_end as usize
-    } else if loop_start > 0 {
-        loop_start as usize
-    } else {
-        SFX_LEN
     }
 }
 
@@ -667,13 +656,6 @@ mod tests {
     }
 
     #[test]
-    fn note_rows_handles_loop_len_and_full() {
-        assert_eq!(note_rows(0, 0), SFX_LEN); // no loop, no LEN -> full
-        assert_eq!(note_rows(8, 0), 8); // LEN marker
-        assert_eq!(note_rows(2, 6), 6); // loop range -> end
-    }
-
-    #[test]
     fn toggle_channel_remembers_sfx() {
         let mut ed = MusicEditor::new();
         let mut a = Assets::default();
@@ -708,6 +690,38 @@ mod tests {
         ed.draw(&mut fb, &a, &dummy()); // exercises thumbnails + playhead path.
         ed.grid_sfx = false;
         ed.draw(&mut fb, &a, &dummy()); // exercises pattern cells + activity dots.
+    }
+
+    #[test]
+    fn playhead_follows_an_sfx_that_loops_past_its_last_step() {
+        let mut ed = MusicEditor::new();
+        let mut a = Assets::default();
+        a.sfx[0] = Sfx {
+            speed: 1,
+            loop_start: 2,
+            loop_end: 200,
+            ..Sfx::default()
+        };
+        a.music[0].channels[0] = Some(0);
+        let audio = dummy();
+        audio.load(a.sfx.clone(), a.music.clone());
+        audio.play_music(0, 0, 0, 0);
+
+        let mut fb = Framebuffer::new();
+        for step in 0..SFX_LEN {
+            while audio.channel_step()[0].is_some_and(|playing| playing < step) {
+                audio.with_synth(|s| s.next_sample());
+            }
+            assert_eq!(audio.channel_step()[0], Some(step));
+            ed.draw(&mut fb, &a, &audio);
+        }
+        // The last step is in the bottom row of the notes, and at the right of the grid's cell.
+        let y = GRID_TOP + (MAX_ROWS as i32 - 1) * ROW_PITCH;
+        assert_eq!(fb.pget(PANEL_X[0], y), col::YELLOW);
+        ed.grid = true;
+        ed.grid_sfx = true;
+        ed.draw(&mut fb, &a, &audio);
+        assert_eq!(fb.pget(G_X + G_CELL_W - 3, G_Y + 1), col::WHITE);
     }
 }
 

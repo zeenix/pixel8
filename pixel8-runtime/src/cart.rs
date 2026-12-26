@@ -124,7 +124,8 @@ pub fn is_cart(bytes: &[u8]) -> bool {
         if ctype == CHUNK_TYPE {
             return true;
         }
-        if &ctype == b"IEND" || rest.len() < 12 + len {
+        // Not `12 + len`: a chunk can claim a length that overflows a 32-bit `usize`.
+        if &ctype == b"IEND" || rest.len() - 12 < len {
             return false;
         }
         rest = &rest[12 + len..];
@@ -142,7 +143,7 @@ pub fn decode(bytes: &[u8]) -> Result<Cart> {
     while rest.len() >= 12 {
         let len = u32::from_be_bytes(rest[0..4].try_into().unwrap()) as usize;
         let ctype: [u8; 4] = rest[4..8].try_into().unwrap();
-        if rest.len() < 12 + len {
+        if rest.len() - 12 < len {
             bail!("Truncated PNG chunk");
         }
         let data = &rest[8..8 + len];
@@ -515,6 +516,16 @@ mod tests {
         png[pos] ^= 0xff;
         let err = decode(&png).map(|_| ()).unwrap_err().to_string();
         assert!(err.contains("corrupted"), "{err}");
+    }
+
+    #[test]
+    fn a_chunk_that_claims_more_than_the_file_is_rejected() {
+        let mut png = PNG_SIG.to_vec();
+        png.extend(u32::MAX.to_be_bytes());
+        png.extend(*b"tEXt");
+        png.extend([0; 4]);
+        assert!(!is_cart(&png));
+        assert!(decode(&png).is_err());
     }
 
     #[test]

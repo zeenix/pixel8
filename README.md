@@ -108,6 +108,14 @@ terminal with the kitty keyboard protocol or read access to `/dev/input` (one-ti
 [docs/TUI.md](https://github.com/zeenix/pixel8/blob/main/docs/TUI.md) for input details and
 tuning knobs.
 
+### On a phone or tablet
+
+The **[web editor](https://zeenix.github.io/pixel8/editor/)** is a touch-friendly page for the
+sprites, map, sound effects and music of a project. It opens a project's `assets.pixel8.json`, a
+Pixel8 cart or a PICO-8 cart, and saves an `assets.pixel8.json` to put into your project. Nothing
+to install, and nothing leaves your device. See
+[docs/WEB_EDITOR.md](https://github.com/zeenix/pixel8/blob/main/docs/WEB_EDITOR.md).
+
 ### Constraints (they are the point)
 
 | thing      | size                                  |
@@ -227,7 +235,8 @@ against, and the console that builds and runs it.
 
 The browser player — `pixel8-runtime` compiled to wasm and wrapped in a small C-like export surface
 — lives in the repo as `pixel8-web` and powers `export mygame.html`. It ships inside exported web
-pages rather than to crates.io.
+pages rather than to crates.io. The web editor is made the same way: `pixel8-web-editor` holds its
+editing core and its page, and `./scripts/build-web-editor.sh <dir>` builds them into one HTML file.
 
 ## Building from source
 

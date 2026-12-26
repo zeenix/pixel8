@@ -304,6 +304,25 @@ impl Sfx {
         self.notes.iter().all(|n| n.volume == 0)
     }
 
+    /// True when it loops (a real loop range, not a LEN marker).
+    pub fn loops(&self) -> bool {
+        self.loop_end > self.loop_start
+    }
+
+    /// The steps it plays, which also time a music pattern: up to its loop
+    /// end when looping, up to its LEN marker (`loop_start` with no loop end),
+    /// otherwise the full 32. The loop bounds of a cart can lie past the last
+    /// step, so this can be more than [`SFX_LEN`].
+    pub fn step_count(&self) -> usize {
+        if self.loops() {
+            usize::from(self.loop_end)
+        } else if self.loop_start > 0 {
+            usize::from(self.loop_start)
+        } else {
+            SFX_LEN
+        }
+    }
+
     /// Set the filter switches from PICO-8's packed filter byte (the 65th
     /// byte of an on-cart SFX): bit 1 noiz, bit 2 buzz, then base-3 digits
     /// for detune (÷8), reverb (÷24) and dampen (÷72). Bit 0 is PICO-8's
@@ -367,7 +386,7 @@ impl MusicPattern {
 }
 
 /// Cart metadata shown on the label and in the console.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Metadata {
     pub name: String,
     pub author: String,
@@ -385,7 +404,7 @@ impl Default for Metadata {
 }
 
 /// Everything a cart owns besides code: the complete asset bundle.
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Assets {
     pub meta: Metadata,
     pub sprites: SpriteSheet,
@@ -502,6 +521,25 @@ mod tests {
         };
         assert_eq!(custom.wave_index(), 2);
         assert_eq!(custom.instrument(), Some(2));
+    }
+
+    #[test]
+    fn step_count_handles_loop_len_and_full() {
+        let sfx = |loop_start, loop_end| Sfx {
+            loop_start,
+            loop_end,
+            ..Sfx::default()
+        };
+        assert_eq!(sfx(0, 0).step_count(), SFX_LEN); // no loop, no LEN -> full
+        assert_eq!(sfx(8, 0).step_count(), 8); // LEN marker
+        assert_eq!(sfx(8, 8).step_count(), 8); // an empty range is a marker, too
+        assert_eq!(sfx(2, 6).step_count(), 6); // loop range -> end
+        assert_eq!(sfx(2, 200).step_count(), 200); // not clamped to the steps
+
+        assert!(sfx(2, 6).loops());
+        assert!(![(0, 0), (8, 0), (8, 8)]
+            .iter()
+            .any(|&(s, e)| sfx(s, e).loops()));
     }
 
     #[test]

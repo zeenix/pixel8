@@ -1928,6 +1928,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "pixel8-web-editor"
+version = "0.2.1"
+dependencies = [
+ "pixel8-runtime",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pkg-config"
 version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"

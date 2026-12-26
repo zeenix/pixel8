@@ -15,10 +15,11 @@ mdbook serve book        # from the repo root
 ```
 
 Chapters embed the example carts as `<iframe src="play/....html">` and the
-editor screenshots as `shots/*.png`; both are built next to the book by the
-site build, so in a book-only preview the frames and screenshots are empty.
-To build and preview the full site — book, playable carts, screenshots,
-shelf and all — use the same script the deploy workflow runs:
+editor screenshots as `shots/*.png`, and link to the web editor as
+`editor/index.html`. The site build puts all of these next to the book, so in
+a book-only preview the frames and screenshots are empty and that link is
+dead. To build and preview the full site — book, web editor, playable carts,
+screenshots, shelf and all — use the same script the deploy workflow runs:
 
 ```sh
 ./scripts/build-site.sh site

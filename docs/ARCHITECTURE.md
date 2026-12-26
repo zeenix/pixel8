@@ -35,6 +35,9 @@ other way to put pixels on screen.
 This also makes the whole console testable headless: tests and the
 `verify`/`snap` subcommands drive the same framebuffer with no window.
 
+The web editor is the one exception. It is not a part of the console but
+a web page made for fingers, with controls of its own (see below).
+
 ## The SDK (`pixel8`)
 
 Carts depend on one crate, and in its default build it is deliberately
@@ -129,3 +132,32 @@ load cart, tick, framebuffer pointer, audio samples, buttons. The
 exported HTML page embeds that player and the cart PNG as base64 and
 adds ~100 lines of JavaScript: canvas blit, key mapping, WebAudio
 buffer queue. One runtime, two frontends. See WEB_EXPORT.md.
+
+## The web editor (`pixel8-web-editor`)
+
+The console's editors are drawn on the 128x128 screen for a mouse and a
+keyboard. On a phone their buttons would be a few millimeters wide, and
+there is nothing to hover or right-click with. So the web editor is not
+the console in a browser but a frontend of its own over the same runtime,
+in two layers:
+
+- **The core** (`src/`) is Rust compiled to `wasm32-unknown-unknown`
+  behind a C-like export surface, like the web player. It holds the
+  document and all the logic that is easy to get wrong: strokes, fills,
+  undo, reading and writing files, the clipboard, the synth.
+  All of it is tested on the host with `cargo test`.
+- **The page** (`web/`) is hand-written HTML, CSS and JavaScript with no
+  dependencies. It lays out the controls, turns touches into calls to the
+  core, and copies the pictures that the core renders to canvases. The
+  document lives in the core, whose state the page reads after each change.
+  What the page itself has to get right, the order of the saves and what
+  two tabs of the browser share, is tested with Node.js in `tests/`.
+
+`scripts/build-web-editor.sh` packs both into one HTML file that needs no
+server. The core reads and writes files with the functions that the
+console uses, so an `assets.pixel8.json` that the same version of the
+console has written comes out byte for byte the same if nothing in it is
+changed. One that is laid out in another way gets the layout of the
+console, and a cart becomes an assets file. The page has only the
+essentials. What a file holds beyond them, such as the filters of a sound,
+stays as it is, but for the few exceptions in WEB_EDITOR.md.

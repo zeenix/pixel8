@@ -1,7 +1,8 @@
 # Deploy the website to GitHub Pages on each push to main:
-# the mdBook tutorial at the site root, and every example cart under
-# play/ — a shelf of cartridge PNGs, each linking to its playable web
-# export, with the same exports embedded in the book's chapters.
+# the mdBook tutorial at the site root, the web editor under editor/, and
+# every example cart under play/ — a shelf of cartridge PNGs, each linking
+# to its playable web export, with the same exports embedded in the book's
+# chapters.
 #
 # Requires Pages to be enabled with "GitHub Actions" as the source
 # (repo Settings -> Pages -> Build and deployment).
@@ -48,8 +49,8 @@ jobs:
           curl -fsSL "$url" | tar -xz --directory=./mdbook
           echo "$(pwd)/mdbook" >> "$GITHUB_PATH"
 
-      # The whole site build — book, cart exports, shelf, redirects — lives
-      # in one script so it is reproducible locally.
+      # The whole site build — book, web editor, cart exports, shelf,
+      # redirects — lives in one script so it is reproducible locally.
       - name: Build the site
         run: ./scripts/build-site.sh site
 

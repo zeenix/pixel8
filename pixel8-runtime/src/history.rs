@@ -6,25 +6,34 @@
 //! [`History::begin`], which snapshots the pre-edit state, and
 //! [`History::commit`], which records that snapshot for undo — but only when
 //! the data actually changed, so no-op gestures never consume a slot.
+//! [`History::cancel`] abandons a gesture instead, and puts the data back.
 //! [`History::undo`] / [`History::redo`] swap the live data with the
-//! neighbouring snapshot. At most [`MAX_HISTORY`] steps are kept each way.
-
-/// How many undo (and redo) steps each editor keeps.
-pub const MAX_HISTORY: usize = 10;
+//! neighbouring snapshot. At most [`MAX_HISTORY`] steps are kept each way,
+//! unless [`History::with_depth`] says otherwise.
 
 pub struct History<T> {
     undo: Vec<T>,
     redo: Vec<T>,
     /// Snapshot taken at the start of the in-progress gesture, if any.
     pending: Option<T>,
+    /// The most steps kept each way.
+    depth: usize,
 }
 
 impl<T: Clone + PartialEq> History<T> {
+    /// A history that keeps [`MAX_HISTORY`] steps each way.
     pub fn new() -> Self {
+        Self::with_depth(MAX_HISTORY)
+    }
+
+    /// A history that keeps up to `depth` steps each way. One that keeps none
+    /// can still cancel a gesture.
+    pub fn with_depth(depth: usize) -> Self {
         Self {
             undo: Vec::new(),
             redo: Vec::new(),
             pending: None,
+            depth,
         }
     }
 
@@ -37,14 +46,33 @@ impl<T: Clone + PartialEq> History<T> {
     }
 
     /// Close the open gesture, recording its snapshot for undo when `current`
-    /// differs from it. A gesture that changed nothing is discarded.
-    pub fn commit(&mut self, current: &T) {
-        if let Some(prev) = self.pending.take() {
-            if prev != *current {
-                push_capped(&mut self.undo, prev);
-                self.redo.clear();
+    /// differs from it. A gesture that changed nothing is discarded. Returns
+    /// whether the gesture changed the data.
+    pub fn commit(&mut self, current: &T) -> bool {
+        match self.pending.take() {
+            Some(prev) if prev != *current => {
+                self.record(prev);
+                true
             }
+            _ => false,
         }
+    }
+
+    /// Abandon the open gesture: put its snapshot back into `current` and
+    /// record nothing. Returns whether a gesture was open.
+    pub fn cancel(&mut self, current: &mut T) -> bool {
+        match self.pending.take() {
+            Some(prev) => {
+                *current = prev;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// The data as it was at the start of the open gesture, if one is open.
+    pub fn snapshot(&self) -> Option<&T> {
+        self.pending.as_ref()
     }
 
     /// Like [`begin`](Self::begin) but builds the snapshot lazily, only when a
@@ -62,10 +90,19 @@ impl<T: Clone + PartialEq> History<T> {
     pub fn commit_with(&mut self, current: impl FnOnce() -> T) {
         if let Some(prev) = self.pending.take() {
             if prev != current() {
-                push_capped(&mut self.undo, prev);
-                self.redo.clear();
+                self.record(prev);
             }
         }
+    }
+
+    /// Whether there is a change to undo.
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+
+    /// Whether there is an undone change to redo.
+    pub fn can_redo(&self) -> bool {
+        !self.redo.is_empty()
     }
 
     /// Undo the last committed change, restoring it through `current`. Returns
@@ -74,7 +111,7 @@ impl<T: Clone + PartialEq> History<T> {
         self.pending = None;
         match self.undo.pop() {
             Some(prev) => {
-                push_capped(&mut self.redo, current.clone());
+                push_capped(&mut self.redo, current.clone(), self.depth);
                 *current = prev;
                 true
             }
@@ -88,7 +125,7 @@ impl<T: Clone + PartialEq> History<T> {
         self.pending = None;
         match self.redo.pop() {
             Some(next) => {
-                push_capped(&mut self.undo, current.clone());
+                push_capped(&mut self.undo, current.clone(), self.depth);
                 *current = next;
                 true
             }
@@ -103,6 +140,12 @@ impl<T: Clone + PartialEq> History<T> {
         self.redo.clear();
         self.pending = None;
     }
+
+    /// Record `prev` as the newest undo step. A new change drops the redo steps.
+    fn record(&mut self, prev: T) {
+        push_capped(&mut self.undo, prev, self.depth);
+        self.redo.clear();
+    }
 }
 
 impl<T: Clone + PartialEq> Default for History<T> {
@@ -111,10 +154,13 @@ impl<T: Clone + PartialEq> Default for History<T> {
     }
 }
 
-/// Push onto a stack, dropping the oldest entry past [`MAX_HISTORY`].
-fn push_capped<T>(stack: &mut Vec<T>, item: T) {
+/// How many undo (and redo) steps a history keeps by default.
+pub const MAX_HISTORY: usize = 10;
+
+/// Push onto a stack, dropping the oldest entry past `depth`.
+fn push_capped<T>(stack: &mut Vec<T>, item: T, depth: usize) {
     stack.push(item);
-    if stack.len() > MAX_HISTORY {
+    if stack.len() > depth {
         stack.remove(0);
     }
 }
@@ -189,6 +235,65 @@ mod tests {
             count += 1;
         }
         assert_eq!(count, MAX_HISTORY);
+    }
+
+    #[test]
+    fn with_depth_sets_the_number_of_steps() {
+        let mut h = History::with_depth(2);
+        let mut v = 0;
+        for i in 1..=5 {
+            h.begin(&v);
+            v = i;
+            h.commit(&v);
+        }
+        assert!(h.undo(&mut v));
+        assert!(h.undo(&mut v));
+        assert!(!h.undo(&mut v), "only two steps are kept");
+        assert_eq!(v, 3);
+    }
+
+    #[test]
+    fn zero_depth_reports_changes_and_allows_cancel_without_undo() {
+        let mut h = History::with_depth(0);
+        let mut v = 0;
+        h.begin(&v);
+        v = 1;
+        assert!(h.commit(&v), "the data has changed");
+        assert!(!h.can_undo() && !h.undo(&mut v));
+        assert_eq!(v, 1);
+        h.begin(&v);
+        v = 2;
+        assert!(h.cancel(&mut v));
+        assert_eq!(v, 1);
+    }
+
+    #[test]
+    fn cancel_puts_the_data_back_and_records_nothing() {
+        let mut h = History::new();
+        let mut v = 0;
+        h.begin(&v);
+        v = 1;
+        assert_eq!(h.snapshot(), Some(&0));
+        assert!(h.cancel(&mut v));
+        assert_eq!(v, 0);
+        assert_eq!(h.snapshot(), None);
+        assert!(!h.can_undo());
+        assert!(!h.cancel(&mut v), "no gesture is open any more");
+    }
+
+    #[test]
+    fn commit_reports_changes_and_updates_undo_redo_availability() {
+        let mut h = History::new();
+        let mut v = 0;
+        assert!(!h.can_undo() && !h.can_redo());
+        h.begin(&v);
+        assert!(!h.commit(&v), "nothing changed");
+        h.begin(&v);
+        v = 1;
+        assert!(h.commit(&v));
+        assert!(h.can_undo() && !h.can_redo());
+        h.undo(&mut v);
+        assert!(!h.can_undo() && h.can_redo());
     }
 
     #[test]

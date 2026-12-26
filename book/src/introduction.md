@@ -23,6 +23,10 @@ all the art and sound, and (by default) the compressed Rust source embedded
 inside. Anyone can *look* at the cartridge; Pixel8 can *play* it; and if the
 source is included, anyone can turn it back into an editable project.
 
+Want to draw something right away? The **[web editor](editor/index.html)**
+makes the sprites, maps, sounds and music of a cart in your browser — there is
+nothing to install, and it works on a phone, too.
+
 ## Not only games
 
 A cart is just code that redraws the screen every frame, so it needn't be a

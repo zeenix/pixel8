@@ -34,26 +34,9 @@ fn pitch_to_freq(pitch: f32) -> f32 {
     440.0 * ((pitch - 33.0) / 12.0).exp2()
 }
 
-/// True when the SFX loops (a real loop range, not a LEN marker).
-fn sfx_loops(sfx: &Sfx) -> bool {
-    sfx.loop_end > sfx.loop_start
-}
-
-/// Steps the SFX occupies for music timing: its loop end when looping, its
-/// LEN marker (`loop_start` with no loop end), otherwise the full 32.
-fn sfx_steps(sfx: &Sfx) -> usize {
-    if sfx.loop_end > sfx.loop_start {
-        sfx.loop_end as usize
-    } else if sfx.loop_start > 0 {
-        sfx.loop_start as usize
-    } else {
-        SFX_LEN
-    }
-}
-
 /// One play-through of the SFX in seconds, used to time music patterns.
 fn sfx_duration(sfx: &Sfx) -> f32 {
-    sfx_steps(sfx) as f32 * sfx.speed.max(1) as f32 * SAMPLES_PER_TICK / INTERNAL_RATE
+    sfx.step_count() as f32 * sfx.speed.max(1) as f32 * SAMPLES_PER_TICK / INTERNAL_RATE
 }
 
 /// One sample of a deterministic (non-noise) waveform, matching PICO-8's exact
@@ -337,18 +320,17 @@ impl Voice {
             self.t_in_step = 0.0;
             self.prev_pitch = base_pitch;
             self.step += 1;
-            let (ls, le) = (self.sfx.loop_start as usize, self.sfx.loop_end as usize);
-            if le > ls {
-                // Looping SFX wrap at the loop end — for music voices too, so
-                // a short looping part repeats to fill its pattern (the
-                // sequencer replaces the voice when the pattern advances).
-                if self.step >= le {
-                    self.step = ls;
-                }
-            } else if ls > 0 && self.step >= ls {
-                // A "LEN" marker (loop start set, no loop end) shortens the
-                // SFX to `loop_start` steps.
-                self.step = SFX_LEN;
+            if self.step >= self.sfx.step_count() {
+                self.step = if self.sfx.loops() {
+                    // Looping SFX wrap at the loop end — for music voices too,
+                    // so a short looping part repeats to fill its pattern (the
+                    // sequencer replaces the voice when the pattern advances).
+                    self.sfx.loop_start as usize
+                } else {
+                    // A "LEN" marker (loop start set, no loop end) shortens the
+                    // SFX to `loop_start` steps.
+                    SFX_LEN
+                };
             }
         }
         // PICO-8 clamps each channel before mixing.
@@ -583,7 +565,7 @@ impl Synth {
                 if let Some(sfx) = self.sfx.get(*sfx_idx as usize).cloned() {
                     let dur = sfx_duration(&sfx);
                     longest = longest.max(dur);
-                    if timekeeper.is_none() && !sfx_loops(&sfx) {
+                    if timekeeper.is_none() && !sfx.loops() {
                         timekeeper = Some(dur);
                     }
                     self.voices[ch] = Some(Voice::new(*sfx_idx as usize, sfx, true));

@@ -36,6 +36,7 @@ cargo tui
 # Tests
 cargo test --workspace
 cargo test -p pixel8-runtime audio::   # single module/test
+node --test pixel8-web-editor/tests/*.js   # the scripts of the web editor's page
 
 # Format — .rustfmt.toml uses nightly-only options, so fmt MUST run on nightly
 cargo +nightly fmt --all
@@ -46,15 +47,16 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 CI (`.github/workflows/ci.yml`) runs six jobs that must stay green: `fmt` (nightly
 `cargo fmt --check`, plus the example/fixture carts), `clippy` (`-D warnings` across
-the workspace, every SDK/player feature shape, and the example/fixture carts),
-`test` (`cargo test --workspace`, the SDK's per-feature tests, `cargo package`),
+the workspace, every SDK/player feature shape, the web crates for wasm, and the
+example/fixture carts), `test` (`cargo test --workspace`, the SDK's per-feature
+tests, `cargo package`, the tests and the build of the web editor's page),
 `no-alsa` (those same shapes with `audio` off, built and tested on a runner with
 no ALSA headers), `book` (builds the mdbook tutorial), and `doc` (`cargo doc` with
 `-D warnings` for `pixel8` and `pixel8-runtime`). Match them locally before pushing.
 
 ## Workspace layout
 
-The workspace excludes `examples/` (those are standalone wasm crates). Six members:
+The workspace excludes `examples/` (those are standalone wasm crates). Seven members:
 
 - **`pixel8/`** — the SDK carts depend on, *zero-dependency in its default build*. `ffi.rs`
   declares the raw ABI imports (stubbed on non-wasm so carts type-check natively);
@@ -77,8 +79,8 @@ The workspace excludes `examples/` (those are standalone wasm crates). Six membe
   `font`, `palette`, `vm` (wasmi + ABI linking + fuel metering), `input`, `audio`
   (4-ch synth + cpal layer behind the `audio` feature), `assets`, `project`, `cart`
   (PNG codec), `pico8` (importer), `ui`, `storage` (cart save-file key-value store),
-  `clipboard` (clipboard data model + native JSON codec), `wire` (serde codecs that
-  keep the JSON human-readable).
+  `clipboard` (clipboard data model + native JSON codec), `history` (undo and redo steps
+  for the editors), `wire` (serde codecs that keep the JSON human-readable).
 - **`pixel8-console/`** — the console: a library (shell + editors) plus the windowed
   desktop frontend. **The binary it builds is named `pixel8`, not `pixel8-console`.**
   `lib.rs` exports `shell.rs` (the mode machine), `builder.rs`, `webexport.rs`, `ui.rs`
@@ -96,6 +98,14 @@ The workspace excludes `examples/` (those are standalone wasm crates). Six membe
   windowed console's.
 - **`pixel8-web/`** — the browser player: `pixel8-runtime` compiled to wasm and wrapped
   in a C-like export surface. `cdylib` + `rlib` (rlib so player logic is host-testable).
+- **`pixel8-web-editor/`** — the web editor: a touch-friendly page that edits a project's
+  `assets.pixel8.json` (sprites, map, SFX, music) on a phone, tablet or desktop browser.
+  `src/` is the editing core, a `cdylib` + `rlib` crate over `pixel8-runtime` with a C-like
+  export surface like `pixel8-web`'s; it holds all editing, undo, file and sound logic, tested
+  on the host. `web/` is the page: hand-written HTML, CSS and JavaScript that only does layout,
+  touch input, blitting and browser APIs. `tests/` runs the page's scripts under Node.js, with
+  stand-ins for the browser and the core. `scripts/build-web-editor.sh` packs the core and the
+  page into one self-contained `index.html`.
 - **`pixel8-player/`** — pure-Rust cart player with two cargo-feature backends:
   **`window`** (winit + softbuffer, the desktop default — opens a window with keyboard
   input) and **`kms`** (static-musl KMS/evdev/ALSA, built with
@@ -109,8 +119,9 @@ touching code:
 - **One screen, one rasterizer.** Everything visible — running carts, the boot console,
   every editor — is software-rendered into a single `Framebuffer` of palette indices.
   The GPU only uploads that as a texture and integer-scales/letterboxes it. There are no
-  native widgets anywhere. A consequence: the whole console is **testable headless** —
-  tests and the `verify`/`snap` subcommands drive the same framebuffer with no window.
+  native widgets anywhere (the web editor, a web page of its own, is the one exception).
+  A consequence: the whole console is **testable headless** — tests and the
+  `verify`/`snap` subcommands drive the same framebuffer with no window.
 - **The sandbox is allowlist-only.** `GameVm::load` links exactly the `"pixel8"` import
   set (~50 C-like functions, documented in `docs/ABI.md`); unknown imports fail
   instantiation. No WASI, no filesystem, no network. Fuel metering caps each
@@ -159,9 +170,10 @@ Commit messages, atomic commits, and top-down module ordering are covered in
 `docs/ABI.md` (wasm import surface), `docs/ARCHITECTURE.md`, `docs/CART_FORMAT.md`,
 `docs/CLIPBOARD_FORMAT.md` (native JSON clipboard wire format + PICO-8 interop),
 `docs/LIMITS.md` + `docs/LIMITS_TESTING.md`, `docs/PICO8_IMPORT.md`,
-`docs/WEB_EXPORT.md`, `docs/HANDHELD.md`, `docs/TUI.md` (the `pixel8-tui` terminal
-frontend). Design plans/specs live under `docs/superpowers/`.
+`docs/WEB_EXPORT.md`, `docs/WEB_EDITOR.md` (the asset editor for the browser),
+`docs/HANDHELD.md`, `docs/TUI.md` (the `pixel8-tui` terminal frontend). Design plans/specs
+live under `docs/superpowers/`.
 
 The user-facing tutorial is an mdbook under `book/` (see `book/README.md`),
-published to GitHub Pages together with the playable example carts by
+published to GitHub Pages together with the web editor and the playable example carts by
 `.github/workflows/deploy-site.yml`; CI's `book` job builds it on every PR.

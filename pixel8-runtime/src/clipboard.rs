@@ -94,8 +94,10 @@ pub fn paste_sprites(
         let sprite_x0 = (x0.max(0) as usize) / SPRITE_SIZE;
         let sprite_y0 = (y0.max(0) as usize) / SPRITE_SIZE;
         for (i, &f) in flags.iter().enumerate() {
-            let n = (sprite_y0 + i / cols) * SPRITES_PER_ROW + (sprite_x0 + i % cols);
-            if n < sheet.flags.len() {
+            let (col, row) = (sprite_x0 + i % cols, sprite_y0 + i / cols);
+            let n = row * SPRITES_PER_ROW + col;
+            // A column past the right edge would be a sprite of the next row.
+            if col < SPRITES_PER_ROW && n < sheet.flags.len() {
                 sheet.flags[n] = f;
             }
         }
@@ -673,6 +675,23 @@ mod tests {
         sheet.set_flag(2, 0, true);
         paste_sprites(&mut sheet, &rect, 16, 0, None);
         assert_eq!(sheet.flags(2), 0b0000_0001);
+    }
+
+    #[test]
+    fn paste_sprites_clips_flags_at_the_sheet_edges() {
+        let mut sheet = SpriteSheet::default();
+        let rect = PixelRect {
+            w: 16,
+            h: 16,
+            pixels: vec![5; 256],
+        };
+        // Sprite 63 is in the last column, and the block is two columns wide.
+        paste_sprites(&mut sheet, &rect, 15 * 8, 3 * 8, Some(&[1, 2, 3, 4]));
+        assert_eq!([63, 64, 79, 80].map(|n| sheet.flags(n)), [1, 0, 3, 0]);
+        // Sprite 255 is in the last row, too.
+        paste_sprites(&mut sheet, &rect, 15 * 8, 15 * 8, Some(&[5, 6, 7, 8]));
+        assert_eq!(sheet.flags(255), 5);
+        assert_eq!(sheet.flags(240), 0);
     }
 
     #[test]

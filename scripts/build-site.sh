@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build the whole GitHub Pages site: the tutorial book at the site root and
-# every example cart under play/ — exported, verified and web-exported, with
-# the cart-shelf index page and redirects from the carts' old root URLs.
+# Build the whole GitHub Pages site: the tutorial book at the site root, the
+# web editor under editor/, and every example cart under play/ — exported,
+# verified and web-exported, with the cart-shelf index page and redirects from
+# the carts' old root URLs.
 # Used by .github/workflows/deploy-site.yml, and just as happy locally:
 #
 #   ./scripts/build-site.sh site
@@ -51,6 +52,8 @@ for cart in "${carts[@]}"; do
 done
 
 ./scripts/build-index.sh "$site/play"
+
+./scripts/build-web-editor.sh "$site/editor"
 
 # The carts used to live at the site root; keep the old links alive now that
 # the book sits there.
