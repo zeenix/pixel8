@@ -98,3 +98,33 @@ A page that an unmodified Pixel8 exports meets both conditions as it
 is. You can also change its HTML, CSS and JavaScript, as long as it
 still meets the first one. For example, a page on which people can
 open their own cart files does not.
+
+Pixel8 0.2.1 and older versions do not have this exception, and their
+SDK is under the GPL, too. So use newer versions, both to build the
+cart and to export the page. If you export a PNG cartridge, the page
+contains the SDK that the cartridge was built with. To get a newer
+one, update the SDK in the project and export the project instead.
+
+### License texts
+
+A web export also contains the SDK, which is under the MIT license,
+and third-party libraries, such as wasmi. These licenses allow all of
+this, but most of them ask you to pass on their text. Pixel8 does not
+do this for you. Put the texts into a comment in the HTML, or into a
+file that you publish with the page:
+
+- the [license of the SDK](../pixel8/LICENSE),
+- the licenses of the libraries in the player, and
+- the licenses of the other libraries that your cart uses.
+
+This command lists the libraries in the player, with their licenses
+and the repositories that contain the texts. Run it in the Pixel8
+source tree:
+
+```sh
+cargo tree -p pixel8-web -e normal,no-proc-macro --prefix none \
+    --target wasm32-unknown-unknown -f '{p} | {l} | {r}'
+```
+
+For the libraries of your cart, run it in the directory of your
+project, without `-p pixel8-web`.
