@@ -6,6 +6,11 @@ standalone project you can open, run and take apart. They are all playable
 right here (and on the [cart shelf](play/index.html)), and most are the
 worked answer to one of this book's chapters.
 
+The example carts and the code samples in this book are under the
+[MIT license](https://github.com/zeenix/pixel8/blob/main/examples/LICENSE).
+You can copy from them into your own cart, whatever its license, if you pass
+on the license text.
+
 From a source checkout, any of them opens in the console:
 
 ```sh

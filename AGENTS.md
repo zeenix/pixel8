@@ -56,7 +56,8 @@ no ALSA headers), `book` (builds the mdbook tutorial), and `doc` (`cargo doc` wi
 
 ## Workspace layout
 
-The workspace excludes `examples/` (those are standalone wasm crates). Seven members:
+The workspace excludes `examples/` (those are standalone wasm crates, under MIT because people
+copy from them into their carts). Seven members:
 
 - **`pixel8/`** — the SDK carts depend on, *zero-dependency in its default build*. Every cart
   links it, so it is under MIT, unlike the other members, which are under GPL-3.0-or-later.

@@ -264,9 +264,9 @@ then type `run`.
 
 The license of Pixel8 depends on the part:
 
-- The SDK, which is the `pixel8` crate, is under the
-  [MIT license](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE). Its versions up to 0.2.1
-  are under the GNU General Public License.
+- The SDK (the `pixel8` crate), the example carts and the code samples in the book are under the
+  [MIT license](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE). The versions of the SDK
+  up to 0.2.1 are under the GNU General Public License.
 - Everything else is under the
   [GNU General Public License](https://github.com/zeenix/pixel8/blob/main/LICENSE), version 3 or
   later.
