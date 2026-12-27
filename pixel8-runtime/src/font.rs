@@ -1,3 +1,6 @@
+// License: GPL-3.0-or-later, with an exception for what Pixel8 copies into the files that it
+// generates. See https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md.
+
 //! Pixel8's built-in pixel font.
 //!
 //! An original 3-pixel-wide glyph set in a 4x7 cell. Uppercase fills the full

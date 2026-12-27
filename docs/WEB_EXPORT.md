@@ -80,3 +80,21 @@ turns out to want them.
   on first export; afterwards it's cached). Installed binaries can
   point elsewhere with `PIXEL8_WEB=/path/to/pixel8-web`.
 - **No state saving.**
+
+## License
+
+You choose the license of a web export, as you do for the cart in it.
+The page and the player are a part of Pixel8, which is under the GPL,
+but an [exception](../GPL-EXCEPTION.md) lets you publish the web
+export as a whole under terms of your choice. The player itself stays
+under the GPL, and the exception has two conditions for it:
+
+- The page must let people run only carts that you publish together
+  with it.
+- If you use a changed version of the player, the source code of that
+  version must be public under the GPL.
+
+A page that an unmodified Pixel8 exports meets both conditions as it
+is. You can also change its HTML, CSS and JavaScript, as long as it
+still meets the first one. For example, a page on which people can
+open their own cart files does not.

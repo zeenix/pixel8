@@ -60,7 +60,8 @@ The workspace excludes `examples/` (those are standalone wasm crates, under MIT 
 copy from them into their carts). Seven members:
 
 - **`pixel8/`** — the SDK carts depend on, *zero-dependency in its default build*. Every cart
-  links it, so it is under MIT, unlike the other members, which are under GPL-3.0-or-later.
+  links it, so it is under MIT. The other members are under GPL-3.0-or-later, with an exception
+  for what Pixel8 copies into the files that it generates (`GPL-EXCEPTION.md`).
   `ffi.rs` declares the raw ABI imports (stubbed on non-wasm so carts type-check natively);
   `lib.rs` wraps them in zero-sized `Context` (update-time) and `Graphics` (draw-time);
   the `game!` macro exports `pixel8_init/update/draw` and installs the panic-forwarding

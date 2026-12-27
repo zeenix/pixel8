@@ -269,4 +269,8 @@ The license of Pixel8 depends on the part:
   up to 0.2.1 are under the GNU General Public License.
 - Everything else is under the
   [GNU General Public License](https://github.com/zeenix/pixel8/blob/main/LICENSE), version 3 or
-  later.
+  later. Pixel8 copies some of this code and art into the files that it generates for a cart. An
+  [exception](https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md) lets you publish these
+  files under a license of your choice. The player in a web export itself stays under the GPL, and
+  the exception has two conditions for it: the page must let people run only carts that you publish
+  together with it, and the source code of a changed player must be public under the GPL.
