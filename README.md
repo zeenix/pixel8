@@ -158,7 +158,7 @@ Pixel8 is heavily inspired by [PICO-8](https://www.lexaloffle.com/pico-8.php). T
 fixed constraints, the editor modes, the `>` prompt and the overall charm all come from it. What
 differs is the whole point of the project: a cart is Rust compiled to WebAssembly rather than Lua,
 the font, code and cartridge formats are entirely original, and Pixel8 is free and open source
-(GPL-3.0) rather than a paid product.
+rather than a paid product.
 
 That shared heritage — the same palette, waveforms and sprite layout — means a PICO-8 cart's assets
 import almost one-to-one:
@@ -259,3 +259,14 @@ cargo console -- examples/platformer
 ```
 
 then type `run`.
+
+## License
+
+The license of Pixel8 depends on the part:
+
+- The SDK, which is the `pixel8` crate, is under the
+  [MIT license](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE). Its versions up to 0.2.1
+  are under the GNU General Public License.
+- Everything else is under the
+  [GNU General Public License](https://github.com/zeenix/pixel8/blob/main/LICENSE), version 3 or
+  later.

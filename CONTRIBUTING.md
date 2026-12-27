@@ -76,7 +76,9 @@ When contributing to this project, you **implicitly** declare that you:
 
 * have authored 100% of the content.
 * have the necessary rights to the content.
-* agree to providing the content under the project's [GPL-3.0-or-later](LICENSE) license.
+* agree to providing the content under the terms in the [License section](README.md#license) of the
+  README: [MIT](pixel8/LICENSE) for the SDK in `pixel8/`, and [GPL-3.0-or-later](LICENSE) for
+  everything else.
 
 ## Running the test suite
 

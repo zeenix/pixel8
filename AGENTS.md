@@ -58,8 +58,9 @@ no ALSA headers), `book` (builds the mdbook tutorial), and `doc` (`cargo doc` wi
 
 The workspace excludes `examples/` (those are standalone wasm crates). Seven members:
 
-- **`pixel8/`** — the SDK carts depend on, *zero-dependency in its default build*. `ffi.rs`
-  declares the raw ABI imports (stubbed on non-wasm so carts type-check natively);
+- **`pixel8/`** — the SDK carts depend on, *zero-dependency in its default build*. Every cart
+  links it, so it is under MIT, unlike the other members, which are under GPL-3.0-or-later.
+  `ffi.rs` declares the raw ABI imports (stubbed on non-wasm so carts type-check natively);
   `lib.rs` wraps them in zero-sized `Context` (update-time) and `Graphics` (draw-time);
   the `game!` macro exports `pixel8_init/update/draw` and installs the panic-forwarding
   hook. Defaults to `std`; disabling the `std` feature makes it `#![no_std]` for
