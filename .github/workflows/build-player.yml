@@ -4,6 +4,7 @@
 # ports bundle as an artifact. Runs on demand and when a
 # pixel8-player release is published (release-plz tags each crate
 # on its own; the handheld job below filters to just that one).
+# For a release, the bundle and its checksum are also attached to it.
 
 name: build handheld player
 
@@ -21,6 +22,9 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       startsWith(github.event.release.tag_name, 'pixel8-player-')
     runs-on: ubuntu-latest
+    outputs:
+      bundle-id: ${{ steps.bundle.outputs.artifact-id }}
+      bundle-digest: ${{ steps.bundle.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v7
 
@@ -55,6 +59,34 @@ jobs:
         run: ./scripts/build-example-carts.sh dist/handheld/pixel8/carts
 
       - uses: actions/upload-artifact@v7
+        id: bundle
         with:
           name: pixel8-handheld
           path: dist/handheld
+
+  # A separate job, so that the code that runs in the build has no write access.
+  attach:
+    name: attach to the release
+    needs: handheld
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # Upload the artifact's zip unchanged, so that the checksum from the
+      # build still matches. The upload fails if the release already has files
+      # with these names, so it never replaces a published file.
+      - name: Attach the bundle and its checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          BUNDLE_ID: ${{ needs.handheld.outputs.bundle-id }}
+          BUNDLE_DIGEST: ${{ needs.handheld.outputs.bundle-digest }}
+        run: |
+          zip="pixel8-handheld-${TAG#pixel8-player-}.zip"
+          gh api "repos/$GH_REPO/actions/artifacts/$BUNDLE_ID/zip" > "$zip"
+          echo "$BUNDLE_DIGEST  $zip" > "$zip.sha256"
+          sha256sum --check "$zip.sha256"
+          gh release upload "$TAG" "$zip" "$zip.sha256"
