@@ -49,12 +49,14 @@ part() {
     name="${dir##*/}"
     copy="$own/${name%-[0-9]*}.txt"
     licenses=("$dir"/{licen[cs]e,unlicense,copying}*)
-    if [ ${#licenses[@]} -eq 0 ]; then
-      # Pixel8's own packages are directly in the root directory or in `examples`. Cargo can keep
-      # those of other projects further down, for example in `vendor`.
-      if [[ "$dir" =~ ^"$root"/pixel8-[^/]+$ ]]; then
-        licenses=("$root/LICENSE")
-      elif [[ "$dir" =~ ^"$root"/examples/[^/]+$ ]]; then
+    # Pixel8's own packages are directly in the root directory or in `examples`. Cargo can keep
+    # those of other projects further down, for example in `vendor`.
+    if [[ "$dir" =~ ^"$root"/pixel8-[^/]+$ ]]; then
+      # Do not use the link to this file in the package: in a checkout without symbolic links, that
+      # is a text file with only the path in it.
+      licenses=("$root/LICENSE")
+    elif [ ${#licenses[@]} -eq 0 ]; then
+      if [[ "$dir" =~ ^"$root"/examples/[^/]+$ ]]; then
         licenses=("$root/examples/LICENSE")
       elif [ -f "$copy" ]; then
         licenses=("$copy")
