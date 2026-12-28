@@ -1871,6 +1871,7 @@ dependencies = [
  "arboard",
  "pixel8-runtime",
  "pollster",
+ "serde_json",
  "wat",
  "wgpu",
  "winit",

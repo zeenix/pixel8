@@ -61,7 +61,7 @@ The playable carts embedded throughout this book are exactly these files —
 each frame is one `export-web` output. Anything that hosts static files can
 host one: itch.io, GitHub Pages, your blog.
 
-Two things to know: every export weighs ~1.7 MB regardless of cart size (the
+Two things to know: every export weighs ~2.4 MB regardless of cart size (the
 embedded runtime dominates), and a web export is a *player*, not a console —
 no editors, no prompt, and no source embedded (ship the `.png` alongside if
 you want people to crack it open). Details in
@@ -139,14 +139,13 @@ keeps its old SDK, even if you turn it into a web export.
 
 ### Pass on the license texts
 
-The MIT license asks you to pass on its text, and Pixel8 does not do this for
-you. Put the
+The MIT license asks you to pass on its text. In a web export, Pixel8 does this
+for you: a comment at the end of the HTML has the license texts of the SDK and
+of the libraries in the player. With a PNG cartridge, put the
 [license of the SDK](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE)
-into a text file next to the PNG cartridge, or into a comment in the HTML of a
-web export. Do the same for the other libraries that the command lists, if
-their licenses ask for it. The texts are in their repositories, which are in
-the last column.
+into a text file next to it.
 
-A web export also contains the libraries of the player. The
-[web export docs](https://github.com/zeenix/pixel8/blob/main/docs/WEB_EXPORT.md#license)
-tell you how to list those.
+If the command above lists other libraries, look at their licenses, too. Where
+a license asks you to pass on its text, put the text next to the PNG cartridge
+or into the HTML of the web export. The texts are in the repositories of the
+libraries, which are in the last column.
