@@ -5,7 +5,7 @@ use crate::{
     picker,
     platform::{InputSnapshot, Platform},
 };
-use anyhow::Result;
+use anyhow::{bail, ensure, Result};
 use pixel8_runtime::{
     audio::AudioHandle,
     cart,
@@ -79,7 +79,7 @@ pub struct App {
     /// The synth the running cart writes and the platform's audio thread reads. Held here so a
     /// single handle is shared; `KmsPlatform` is constructed from a clone of it.
     audio: AudioHandle,
-    /// Run only this many frames, then exit (CI smoke mode).
+    /// Run only this many frames, then exit (CI smoke mode). It is an error if the cart failed.
     smoke: Option<u32>,
 }
 
@@ -186,13 +186,15 @@ impl App {
 
             frames += 1;
             if self.smoke.is_some_and(|n| frames >= n) {
+                ensure!(error_fb.is_none(), "the cart crashed in the smoke test");
                 return Ok(Flow::Quit);
             }
             self.pace(&mut next, frame, &mut fps_frames, &mut fps_t0, &mut fps_val);
         }
     }
 
-    /// Show a Pixel8 error screen until the player presses back.
+    /// Show a Pixel8 error screen until the player presses back. In smoke mode, nobody does, and
+    /// the result is an error.
     fn show_error(&mut self, message: &str) -> Result<Flow> {
         eprintln!("pixel8-player: {}", message.replace('\n', ": "));
         self.audio.stop_all();
@@ -215,7 +217,7 @@ impl App {
             self.platform.present(&fb)?;
             shown += 1;
             if self.smoke.is_some_and(|n| shown >= n) {
-                return Ok(Flow::Quit);
+                bail!("the cart did not start in the smoke test");
             }
             Self::sleep_until(&mut next, frame_duration(UI_FPS));
         }
@@ -387,7 +389,10 @@ mod app_tests {
         let (platform, presented) = NullPlatform::scripted_with_capture(input);
         let mut app = App::new(Box::new(platform), AudioHandle::dummy(), Some(frames));
 
-        assert!(matches!(app.play(cart.path()).unwrap(), Flow::Quit));
+        assert!(
+            app.play(cart.path()).is_err(),
+            "a cart that crashes fails the smoke run"
+        );
         let presented = presented.borrow();
         assert_eq!(presented.len(), frames as usize);
         let quota_error = cpu_quota_error_screen();
@@ -433,6 +438,54 @@ mod app_tests {
             "CPU level 4 used {:.1}% of the budget (measured: 85.5%)",
             cpu * 100.0
         );
+    }
+
+    #[test]
+    fn smoke_run_succeeds_if_the_cart_works() {
+        let cart = stress_cart("works");
+        let (platform, presented) = NullPlatform::scripted_with_capture(Vec::new());
+        let mut app = App::new(Box::new(platform), AudioHandle::dummy(), Some(3));
+
+        assert!(matches!(app.play(cart.path()), Ok(Flow::Quit)));
+        assert_eq!(presented.borrow().len(), 3);
+    }
+
+    #[test]
+    fn smoke_run_fails_if_the_cart_does_not_load() {
+        let cart = TempCart::new("unloadable", EMPTY_MODULE.to_vec());
+        std::fs::write(cart.path(), "not a PNG").unwrap();
+        let (platform, presented) = NullPlatform::scripted_with_capture(Vec::new());
+        let mut app = App::new(Box::new(platform), AudioHandle::dummy(), Some(3));
+
+        assert!(app.play(cart.path()).is_err());
+        assert_eq!(presented.borrow().len(), 3, "the error screen is shown");
+    }
+
+    #[test]
+    fn smoke_run_fails_if_the_cart_does_not_start() {
+        let cart = TempCart::new("unstartable", EMPTY_MODULE.to_vec());
+        let (platform, presented) = NullPlatform::scripted_with_capture(Vec::new());
+        let mut app = App::new(Box::new(platform), AudioHandle::dummy(), Some(3));
+
+        assert!(app.play(cart.path()).is_err());
+        assert_eq!(presented.borrow().len(), 3, "the error screen is shown");
+    }
+
+    #[test]
+    fn button_leaves_the_error_screen_of_a_broken_cart() {
+        // Outside of smoke mode, a broken cart is not an error: the player goes back to the shelf.
+        let cart = TempCart::new("back", EMPTY_MODULE.to_vec());
+        let mut pressed = InputSnapshot::default();
+        pressed.buttons[Button::O as usize] = true;
+        // Without this, the test would hang if the button did nothing.
+        let quit = InputSnapshot {
+            quit_requested: true,
+            ..Default::default()
+        };
+        let platform = NullPlatform::scripted(vec![InputSnapshot::default(), pressed, quit]);
+        let mut app = App::new(Box::new(platform), AudioHandle::dummy(), None);
+
+        assert!(matches!(app.play(cart.path()), Ok(Flow::BackToPicker)));
     }
 
     #[test]
@@ -599,31 +652,38 @@ mod app_tests {
         let wasm = target.join("wasm32-unknown-unknown/release/stress.wasm");
         let wasm = std::fs::read(&wasm)
             .unwrap_or_else(|error| panic!("reading {}: {error}", wasm.display()));
-        let dir = std::env::temp_dir().join(format!(
-            "pixel8-player-stress-cart-{name}-{}",
-            std::process::id()
-        ));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("stress.png");
-        cart::save_png(
-            &cart::Cart {
-                wasm,
-                assets: Default::default(),
-                source: None,
-            },
-            &path,
-        )
-        .unwrap();
-        TempCart { dir, path }
+        TempCart::new(name, wasm)
     }
 
+    /// The smallest wasm module. The player cannot start it, because it has no `pixel8_init`.
+    const EMPTY_MODULE: &[u8] = b"\0asm\x01\0\0\0";
+
+    /// A PNG cart in a temporary directory of its own.
     struct TempCart {
         dir: PathBuf,
         path: PathBuf,
     }
 
     impl TempCart {
+        /// Package `wasm` as a cart. `name` keeps concurrent tests' carts apart.
+        fn new(name: &str, wasm: Vec<u8>) -> TempCart {
+            let dir = std::env::temp_dir()
+                .join(format!("pixel8-player-cart-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("cart.png");
+            cart::save_png(
+                &cart::Cart {
+                    wasm,
+                    assets: Default::default(),
+                    source: None,
+                },
+                &path,
+            )
+            .unwrap();
+            TempCart { dir, path }
+        }
+
         fn path(&self) -> &Path {
             &self.path
         }
