@@ -29,7 +29,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8"
-version = "0.2.2"
+version = "0.2.3"
 
 [[package]]
 name = "platformer"

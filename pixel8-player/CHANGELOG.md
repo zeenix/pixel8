@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.3 - 2026-12-28
+
+The bundle for handhelds now has the license texts of the player, its libraries and the example
+carts. In the player itself, only the lockfile changed since 0.2.2: `cargo install --locked` builds
+it with the versions below.
+
+### 📦 Dependencies
+- Update memmap2 to 0.9.12, rustix to 1.1.7 and libc to 0.2.192. The first two fix unsound functions
+  (RUSTSEC-2026-0186 and RUSTSEC-2026-0486) that Pixel8 does not use.
+
 ## 0.2.2 - 2026-12-28
 
 ### 📦 Dependencies

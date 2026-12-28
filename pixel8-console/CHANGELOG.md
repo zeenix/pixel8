@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.3 - 2026-12-28
+
+Web exports made with 0.2.2 lack a few license notices from the Rust standard library. If you have
+published such a page, update `pixel8-console`, export the cart again and replace the page. The cart
+needs no change.
+
+### 📦 Dependencies
+- Update memmap2 to 0.9.12, rustix to 1.1.7 and libc to 0.2.192. The first two fix unsound functions
+  (RUSTSEC-2026-0186 and RUSTSEC-2026-0486) that Pixel8 does not use.
+
+### 🐛 Fixed
+- Add missing license notices of Rust's math functions to web exports.
+
 ## 0.2.2 - 2026-12-28
 
 You can now publish your carts, PNG cartridges and web exports under a license of your choice. The
