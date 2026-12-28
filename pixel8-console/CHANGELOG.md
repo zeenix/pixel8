@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.2 - 2026-12-28
+
+You can now publish your carts, PNG cartridges and web exports under a license of your choice. The
+SDK is under the MIT license, and the license of the console, the GPL, has an exception for the
+files that Pixel8 generates. The
+[book](https://zeenix.github.io/pixel8/sharing.html#licensing-your-cart) has the details.
+
+If `PIXEL8_WEB` points to a source tree of Pixel8 0.2.1 or older, update that tree. The player in it
+does not have the exception, so the console refuses to put it into web exports.
+
+### ✨ Added
+- Add the license texts of the SDK and other libraries to web exports.
+
+### 📦 Dependencies
+- Update arboard to 3.7.0.
+- Update base64 to 0.23.1.
+- Update pollster to 1.0.3.
+- Update serde_json to 1.0.157.
+- Update wasmi to 2.0.6.
+- Update wgpu to 31.0.1.
+- Replace yanked versions of clipboard-win, owned_ttf_parser and pin-project-lite, and update
+  ab_glyph to match.
+
+### 📝 Documentation
+- Document that cart authors own their carts and choose the license.
+- Document the web editor.
+
+### 🐛 Fixed
+- Find the web player when cargo's config sets the target directory.
+- Keep the music editor from panicking on loops past the last step.
+- Clip the flags of pasted sprites at the sheet's right edge.
+- Refuse PNG carts that claim impossible sizes.
+
+### ⚙️ Other
+- 📄 Let cart authors choose the license of the files Pixel8 generates.
+
 ## 0.2.1 - 2026-12-21
 
 Only the lockfile changed since 0.2.0: `cargo install --locked` builds the `pixel8` binary with the

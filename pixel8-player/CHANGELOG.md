@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.2 - 2026-12-28
+
+### 📦 Dependencies
+- Update base64 to 0.23.1.
+- Update nix to 0.32.0.
+- Update serde_json to 1.0.157.
+- Update wasmi to 2.0.6.
+- Replace yanked versions of owned_ttf_parser and pin-project-lite, and update ab_glyph to match.
+
+### 📝 Documentation
+- Document that cart authors own their carts and choose the license.
+- Document the web editor.
+
+### 🐛 Fixed
+- Refuse PNG carts that claim impossible sizes.
+
 ## 0.2.1 - 2026-12-21
 
 Only the lockfile changed since 0.2.0: `cargo install --locked` builds the `pixel8-player` binary

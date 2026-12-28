@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.2 - 2026-12-28
+
+### ✨ Added
+- Compare whole asset bundles and their metadata.
+- Support custom undo limits and gesture cancellation.
+
+### ♻️ Changed
+- Let `Sfx` tell its step count and whether it loops.
+- Move the undo history from the console to the runtime.
+
+### 📦 Dependencies
+- Update base64 to 0.23.
+
+### 📝 Documentation
+- Document that cart authors own their carts and choose the license.
+- Document the web editor.
+
+### 🐛 Fixed
+- Clip the flags of pasted sprites at the sheet's right edge.
+- Refuse PNG carts that claim impossible sizes.
+
+### ⚙️ Other
+- 📄 Let cart authors choose the license of the files Pixel8 generates.
+
 ## 0.2.1 - 2026-12-21
 
 No user-visible changes since 0.2.0: released alongside the other Pixel8 crates, as they are all

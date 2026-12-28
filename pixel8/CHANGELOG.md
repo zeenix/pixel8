@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.2 - 2026-12-28
+
+The SDK is now under the MIT license instead of the GPL, so you can publish your carts under a
+license of your choice. Versions up to 0.2.1 stay under the GPL. An existing project stays on the
+version in its `Cargo.lock`: run `cargo update pixel8` there, then build the cart again. The
+[book](https://zeenix.github.io/pixel8/sharing.html#licensing-your-cart) has the details.
+
+### 📝 Documentation
+- Document that cart authors own their carts and choose the license.
+- Document the web editor.
+
+### ⚙️ Other
+- 📄 Relicense the `pixel8` SDK crate under MIT.
+- 📄 Relicense the example carts and the book's code under MIT.
+
 ## 0.2.1 - 2026-12-21
 
 No changes since 0.2.0: released alongside the other Pixel8 crates, as they are all kept at the same
