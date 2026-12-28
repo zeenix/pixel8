@@ -51,8 +51,10 @@ the workspace, every SDK/player feature shape, the web crates for wasm, and the
 example/fixture carts), `test` (`cargo test --workspace`, the SDK's per-feature
 tests, `cargo package`, the tests and the build of the web editor's page),
 `no-alsa` (those same shapes with `audio` off, built and tested on a runner with
-no ALSA headers), `book` (builds the mdbook tutorial), and `doc` (`cargo doc` with
-`-D warnings` for `pixel8` and `pixel8-runtime`). Match them locally before pushing.
+no ALSA headers; it also builds the player with the `kms` feature and runs the
+example carts in it headlessly), `book` (builds the mdbook tutorial), and `doc`
+(`cargo doc` with `-D warnings` for `pixel8` and `pixel8-runtime`). Match them
+locally before pushing.
 
 ## Workspace layout
 
