@@ -61,7 +61,7 @@ The playable carts embedded throughout this book are exactly these files —
 each frame is one `export-web` output. Anything that hosts static files can
 host one: itch.io, GitHub Pages, your blog.
 
-Two things to know: every export weighs ~1.7 MB regardless of cart size (the
+Two things to know: every export weighs ~2.4 MB regardless of cart size (the
 embedded runtime dominates), and a web export is a *player*, not a console —
 no editors, no prompt, and no source embedded (ship the `.png` alongside if
 you want people to crack it open). Details in
