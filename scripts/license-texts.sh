@@ -69,7 +69,8 @@ part() {
 
   # Cargo does not mention what comes compiled with the toolchain. The crates from other projects in
   # the standard library offer the Apache License, too, or do not ask for a notice.
-  part "The Rust standard library" "$shared"/{Apache-2.0,Unicode-3.0,compiler-builtins,libm}.txt
+  part "The Rust standard library" \
+    "$shared"/{Apache-2.0,Unicode-3.0,compiler-builtins,libm,libm-notices}.txt
   if [[ "$*" == *-musl* ]]; then
     # These texts are from musl 1.2.5, the version in Rust 1.101.
     part "The C library musl" "$own"/{musl,musl-notices}.txt
