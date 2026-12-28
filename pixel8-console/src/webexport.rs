@@ -7,9 +7,13 @@
 //! console runtime compiled to wasm, from the `pixel8-web` crate) and
 //! the cart PNG itself. No server, no sidecar files — double-click the
 //! HTML and the cart boots, PICO-8-web style: cartridge art first,
-//! click to play. See docs/WEB_EXPORT.md for the details and limits.
+//! click to play. A comment at the end of the file has the license texts
+//! of the libraries in the player. See docs/WEB_EXPORT.md for the details
+//! and limits.
 
-use anyhow::{anyhow, Context, Result};
+mod licenses;
+
+use anyhow::{anyhow, bail, Context, Result};
 use pixel8_runtime::cart::{self, Cart};
 use serde_json::Value;
 use std::{
@@ -24,14 +28,15 @@ use std::{
 /// hint beside them. Carts that take no input — animations, demos,
 /// visualizations — are better off without either.
 pub fn export_html(cart: &Cart, out: &Path, web_crate_dir: &Path, controls: bool) -> Result<()> {
-    let player_wasm = build_player(web_crate_dir)?;
+    let (player_wasm, licenses) = build_player(web_crate_dir)?;
     let cart_png = cart::encode(cart)?;
     let title = if cart.assets.meta.name.is_empty() {
         "pixel8 cart".to_string()
     } else {
         cart.assets.meta.name.clone()
     };
-    std::fs::write(out, render_page(&title, &player_wasm, &cart_png, controls))?;
+    let page = render_page(&title, &player_wasm, &cart_png, controls, &licenses);
+    std::fs::write(out, page)?;
     Ok(())
 }
 
@@ -45,8 +50,17 @@ pub fn web_crate_dir(sdk_path: &Path) -> PathBuf {
 }
 
 /// Compile the browser player to wasm (a fast no-op after the first
-/// time) and return its bytes.
-fn build_player(web_crate_dir: &Path) -> Result<Vec<u8>> {
+/// time) and return its bytes, and the licenses of what is in it as an
+/// HTML comment.
+fn build_player(web_crate_dir: &Path) -> Result<(Vec<u8>, String)> {
+    if !web_crate_dir.join("src/lib.rs").is_file() {
+        bail!(
+            "there is no web player in {}. Web exports need the source tree of Pixel8: set \
+             PIXEL8_WEB to its pixel8-web directory",
+            web_crate_dir.display()
+        );
+    }
+    licenses::check_exception(web_crate_dir)?;
     let output = Command::new("cargo")
         .args([
             "build",
@@ -73,7 +87,9 @@ fn build_player(web_crate_dir: &Path) -> Result<Vec<u8>> {
     let artifacts = compiler_artifacts(&output.stdout);
     let player =
         player_path(&artifacts).context("cargo did not say where it put the web player")?;
-    std::fs::read(player).with_context(|| format!("reading web player at {}", player.display()))
+    let wasm = std::fs::read(player)
+        .with_context(|| format!("reading web player at {}", player.display()))?;
+    Ok((wasm, licenses::html_comment(&artifacts)?))
 }
 
 /// Cargo's messages about the crates that it compiled, out of all that it
@@ -113,16 +129,25 @@ fn files(artifact: &Value) -> impl Iterator<Item = &Path> {
 /// `controls` is on, the control CSS, markup, script and keyboard hint
 /// (each an empty string otherwise, so the page ships none of it).
 /// The title goes in last — it is the one piece that comes from the
-/// cart, and so the one piece that must not name a placeholder.
-fn render_page(title: &str, player_wasm: &[u8], cart_png: &[u8], controls: bool) -> String {
-    TEMPLATE
+/// cart, and so the one piece that must not name a placeholder. The
+/// licenses follow the page for the same reason: their texts come from
+/// other people.
+fn render_page(
+    title: &str,
+    player_wasm: &[u8],
+    cart_png: &[u8],
+    controls: bool,
+    licenses: &str,
+) -> String {
+    let page = TEMPLATE
         .replace("{{PLAYER_B64}}", &base64(player_wasm))
         .replace("{{CART_B64}}", &base64(cart_png))
         .replace("{{TOUCH_CSS}}", if controls { TOUCH_CSS } else { "" })
         .replace("{{TOUCH_HTML}}", if controls { TOUCH_HTML } else { "" })
         .replace("{{TOUCH_JS}}", if controls { TOUCH_JS } else { "" })
         .replace("{{HINT_KEYS}}", if controls { HINT_KEYS } else { "" })
-        .replace("{{TITLE}}", &escape_html(title))
+        .replace("{{TITLE}}", &escape_html(title));
+    page + licenses
 }
 
 fn escape_html(s: &str) -> String {
@@ -518,6 +543,17 @@ mod tests {
     }
 
     #[test]
+    fn missing_player_is_an_error() {
+        // The second one is an easy mistake: the root of the source tree.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        for dir in [Path::new("/nonexistent/pixel8-web"), &root] {
+            let error = build_player(dir).unwrap_err().to_string();
+            assert!(error.starts_with("there is no web player in"), "{error}");
+            assert!(error.contains("PIXEL8_WEB"), "{error}");
+        }
+    }
+
+    #[test]
     fn player_is_where_cargo_says() {
         let output = br#"
 {"reason":"compiler-artifact","target":{"name":"wasmi"},"filenames":["/a/x.rlib"]}
@@ -535,7 +571,7 @@ Not all lines have to be messages.
     #[test]
     fn page_leaves_no_holes_unfilled() {
         for controls in [true, false] {
-            let page = render_page("t", b"player", b"cart", controls);
+            let page = render_page("t", b"player", b"cart", controls, "");
             assert!(
                 !page.contains("{{"),
                 "unfilled hole with controls={controls}"
@@ -544,13 +580,20 @@ Not all lines have to be messages.
     }
 
     #[test]
+    fn licenses_follow_the_page_unchanged() {
+        let licenses = "<!--\nA text that names {{TITLE}}.\n-->\n";
+        let page = render_page("t", b"player", b"cart", true, licenses);
+        assert!(page.ends_with(&format!("</html>\n{licenses}")));
+    }
+
+    #[test]
     fn controls_are_all_or_nothing() {
-        let with = render_page("t", b"player", b"cart", true);
+        let with = render_page("t", b"player", b"cart", true, "");
         assert!(with.contains(r#"id="dpad""#));
         assert!(with.contains("readTouches"));
         assert!(with.contains("arrows + z/x"));
 
-        let without = render_page("t", b"player", b"cart", false);
+        let without = render_page("t", b"player", b"cart", false, "");
         assert!(!without.contains("dpad"));
         assert!(!without.contains(r#"id="touch""#));
         assert!(!without.contains("touchstart"));

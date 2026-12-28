@@ -101,30 +101,33 @@ open their own cart files does not.
 
 Pixel8 0.2.1 and older versions do not have this exception, and their
 SDK is under the GPL, too. So use newer versions, both to build the
-cart and to export the page. If you export a PNG cartridge, the page
-contains the SDK that the cartridge was built with. To get a newer
-one, update the SDK in the project and export the project instead.
+cart and to export the page. The export fails if `PIXEL8_WEB` points
+to the source tree of such an old version. If you export a PNG
+cartridge, the page contains the SDK that the cartridge was built
+with. To get a newer one, update the SDK in the project and export the
+project instead.
 
 ### License texts
 
 A web export also contains the SDK, which is under the MIT license,
-and third-party libraries, such as wasmi. These licenses allow all of
-this, but most of them ask you to pass on their text. Pixel8 does not
-do this for you. Put the texts into a comment in the HTML, or into a
-file that you publish with the page:
+the Rust standard library, and other libraries, such as wasmi. Their
+licenses allow all of this, but most of them ask you to pass on their
+text. Pixel8 does this for you: a comment at the end of the HTML lists
+the SDK and the libraries in the player, with their license texts. If
+you change the page, keep this comment.
 
-- the [license of the SDK](../pixel8/LICENSE),
-- the licenses of the libraries in the player, and
-- the licenses of the other libraries that your cart uses.
+For the Rust standard library, the comment has the license texts for
+the parts that the player uses. The notices for the whole library are
+in `share/doc/rust/COPYRIGHT-library.html`, in the directory that
+`rustc --print sysroot` prints.
 
-This command lists the libraries in the player, with their licenses
-and the repositories that contain the texts. Run it in the Pixel8
-source tree:
+The comment does not cover the other libraries that your cart uses.
+If their licenses ask you to pass on a text, put it into the HTML,
+too, or into a file that you publish with the page. This command lists
+the libraries in your cart, with their licenses and the repositories
+that contain the texts. Run it in the directory of your project:
 
 ```sh
-cargo tree -p pixel8-web -e normal,no-proc-macro --prefix none \
+cargo tree -e normal,no-proc-macro --prefix none \
     --target wasm32-unknown-unknown -f '{p} | {l} | {r}'
 ```
-
-For the libraries of your cart, run it in the directory of your
-project, without `-p pixel8-web`.
