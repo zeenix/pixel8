@@ -49,7 +49,9 @@ raw evdev button indices via `PIXEL8_SELECT` / `PIXEL8_START`.
    pixel8/
      pixel8-player.armhf      32-bit ARM build
      pixel8-player.aarch64    64-bit ARM build
+     licenses.txt            license texts of the player
      carts/                  put your .png carts here
+       licenses.txt          license texts of the example carts
    ```
 
    These chips are 64-bit, but many firmwares (ArkOS on the RGB10S) run
@@ -96,6 +98,22 @@ That is all — no cross-compiler, no extra packages. The script produces fully
 static musl binaries for both armhf and aarch64, linked with rust-lld. There
 is no dynamic runtime dependency — the binaries are fully self-contained, so
 version-mismatch failures at load time cannot occur.
+
+The bundle of a release also has the example carts. To add them to your own:
+
+```text
+rustup target add wasm32-unknown-unknown
+./scripts/build-example-carts.sh              # writes dist/handheld/pixel8/carts/
+```
+
+## License texts
+
+The player is under the GPL, and it contains libraries with other
+licenses. Most of these ask everyone who passes the software on to pass
+on the license texts, too. The texts for the player are in
+`pixel8/licenses.txt`. Those for the example carts come with the carts, in
+`pixel8/carts/licenses.txt`. If you give the bundle to other people, keep
+these files in it.
 
 ## Notes and limits
 
