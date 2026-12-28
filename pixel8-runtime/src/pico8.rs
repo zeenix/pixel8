@@ -1,3 +1,6 @@
+// License: GPL-3.0-or-later, with an exception for what Pixel8 copies into the files that it
+// generates. See https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md.
+
 //! Importing PICO-8 cartridge assets.
 //!
 //! Pixel8 is a loving homage to [PICO-8](https://www.lexaloffle.com/pico-8.php):

@@ -91,3 +91,62 @@ carts next to it, play. The recipe is in
 | anyone with a browser, zero friction  | the `.html` export          |
 | a handheld in someone's pocket        | the `.png` cart + the player |
 | people to learn from your code        | the `.png` cart with source (the default) |
+
+## Licensing your cart
+
+Your cart is yours. You hold the copyright to it, and you choose its license.
+The same goes for the files that Pixel8 generates from your work, such as the
+assets, the compiled code and the PNG cartridge.
+
+Some generated files also contain code and art of Pixel8 itself, such as the
+starter code of a new project, the frame of the PNG cartridge, and the page and
+the player of a web export. You do not hold the copyright to these parts, but
+an [exception](https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md) to
+Pixel8's license lets you publish the files under a license of your choice.
+
+The player itself stays under the GPL, and the exception has two conditions for
+it. The page must let people run only carts that you publish together with it.
+If you use a changed version of the player, the source code of that version
+must be public under the GPL. A page that an unmodified Pixel8 exports meets
+both as it is.
+
+The SDK, which becomes part of your cart, is under the
+[MIT license](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE), like
+the [example carts](examples.md) and the code samples in this book. It allows
+any license for your cart. The rest of Pixel8 is under the
+[GPL](https://github.com/zeenix/pixel8/blob/main/LICENSE), which does not
+extend to the carts that you build and run with it.
+
+What you take from other people's carts stays under the licenses of those
+carts, whether you import it or copy the code.
+
+### Check the SDK in your cart
+
+All of this needs a newer Pixel8 than the 0.2.1 release. That one and the older
+ones are entirely under the GPL, and a cart contains the SDK that it was built
+with. To list the libraries in your cart with their licenses, run this in the
+directory of your project:
+
+```sh
+cargo tree -e normal,no-proc-macro --prefix none \
+    --target wasm32-unknown-unknown -f '{p} | {l} | {r}'
+```
+
+If the line for `pixel8` does not say `MIT`, run `cargo update pixel8`. If that
+does not help, raise the version of `pixel8` in your `Cargo.toml`. Then build
+and export the cart again, with a newer console, too. An old PNG cartridge
+keeps its old SDK, even if you turn it into a web export.
+
+### Pass on the license texts
+
+The MIT license asks you to pass on its text, and Pixel8 does not do this for
+you. Put the
+[license of the SDK](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE)
+into a text file next to the PNG cartridge, or into a comment in the HTML of a
+web export. Do the same for the other libraries that the command lists, if
+their licenses ask for it. The texts are in their repositories, which are in
+the last column.
+
+A web export also contains the libraries of the player. The
+[web export docs](https://github.com/zeenix/pixel8/blob/main/docs/WEB_EXPORT.md#license)
+tell you how to list those.

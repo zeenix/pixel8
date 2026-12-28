@@ -158,7 +158,7 @@ Pixel8 is heavily inspired by [PICO-8](https://www.lexaloffle.com/pico-8.php). T
 fixed constraints, the editor modes, the `>` prompt and the overall charm all come from it. What
 differs is the whole point of the project: a cart is Rust compiled to WebAssembly rather than Lua,
 the font, code and cartridge formats are entirely original, and Pixel8 is free and open source
-(GPL-3.0) rather than a paid product.
+rather than a paid product.
 
 That shared heritage — the same palette, waveforms and sprite layout — means a PICO-8 cart's assets
 import almost one-to-one:
@@ -259,3 +259,32 @@ cargo console -- examples/platformer
 ```
 
 then type `run`.
+
+## License
+
+The carts that you make with Pixel8 are yours. You hold the copyright to them, and you choose their
+license. The same goes for the files that Pixel8 generates from your work, such as the assets, the
+compiled code and the PNG cartridge. Some generated files also contain code and art of Pixel8
+itself, such as the starter code of a new project and the player of a web export. You do not hold
+the copyright to these parts, but you can publish the files under a license of your choice. What
+you take from other people's carts stays under the licenses of those carts.
+
+All of this needs a newer console and SDK than the 0.2.1 release, which is entirely under the GPL,
+like the older ones. The [book](https://zeenix.github.io/pixel8/sharing.html#licensing-your-cart)
+tells you how to check the SDK in a cart, and which license texts to pass on.
+
+The license of Pixel8 itself depends on the part:
+
+- The SDK (the `pixel8` crate), the example carts and the code samples in the book are under the
+  [MIT license](https://github.com/zeenix/pixel8/blob/main/pixel8/LICENSE). The SDK becomes part
+  of every cart. MIT allows this under any license for the cart, and asks only that you pass on the
+  license text.
+- Everything else is under the
+  [GNU General Public License](https://github.com/zeenix/pixel8/blob/main/LICENSE), version 3 or
+  later. This license does not extend to the carts that you build and run with Pixel8.
+
+  Pixel8 copies some of this code and art into the files that it generates for a cart. An
+  [exception](https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md) lets you publish these
+  files under a license of your choice. The player in a web export itself stays under the GPL, and
+  the exception has two conditions for it: the page must let people run only carts that you publish
+  together with it, and the source code of a changed player must be public under the GPL.

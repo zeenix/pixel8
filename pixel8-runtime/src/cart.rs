@@ -1,3 +1,6 @@
+// License: GPL-3.0-or-later, with an exception for what Pixel8 copies into the files that it
+// generates. See https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md.
+
 //! The PNG cartridge format.
 //!
 //! A Pixel8 cart is a real PNG image — the picture *is* the cartridge,

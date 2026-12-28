@@ -28,3 +28,9 @@ python3 -m http.server -d site
 
 When adding an example cart to the book, add it to the cart list in
 `scripts/build-site.sh` and to the shelf in `scripts/build-index.sh`.
+
+## License
+
+The code samples in the book are under the [MIT license](../pixel8/LICENSE),
+because readers copy them into their carts. The rest of the book is under
+[GPL-3.0-or-later](../LICENSE), like most of the repository.

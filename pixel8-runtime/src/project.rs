@@ -1,3 +1,6 @@
+// License: GPL-3.0-or-later, with an exception for what Pixel8 copies into the files that it
+// generates. See https://github.com/zeenix/pixel8/blob/main/GPL-EXCEPTION.md.
+
 //! On-disk project layout used while developing a cart.
 //!
 //! A Pixel8 project is a real Cargo crate plus an asset bundle:

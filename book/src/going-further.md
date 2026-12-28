@@ -38,8 +38,9 @@ today will still run bit-identically wherever the runtime goes next.
 
 ## Contributing
 
-Pixel8 is free software (GPL-3.0-or-later) and welcomes contributions —
-bug reports, carts, docs, code. Start with
+Pixel8 is free software
+([MIT and GPL-3.0-or-later](https://github.com/zeenix/pixel8#license)) and
+welcomes contributions — bug reports, carts, docs, code. Start with
 [CONTRIBUTING.md](https://github.com/zeenix/pixel8/blob/main/CONTRIBUTING.md).
 And if you make something with it: the whole point of PNG cartridges is that
 they're easy to share. Share them.
