@@ -11,6 +11,7 @@
 
 use anyhow::{anyhow, Context, Result};
 use pixel8_runtime::cart::{self, Cart};
+use serde_json::Value;
 use std::{
     path::{Path, PathBuf},
     process::Command,
@@ -53,6 +54,9 @@ fn build_player(web_crate_dir: &Path) -> Result<Vec<u8>> {
             "web-release",
             "--target",
             "wasm32-unknown-unknown",
+            // Describes the results on the standard output. Errors still go
+            // to the standard error, as text.
+            "--message-format=json-render-diagnostics",
         ])
         .current_dir(web_crate_dir)
         .env("CARGO_TERM_COLOR", "never")
@@ -66,12 +70,43 @@ fn build_player(web_crate_dir: &Path) -> Result<Vec<u8>> {
             tail.into_iter().rev().collect::<Vec<_>>().join("\n")
         ));
     }
-    let target_dir = std::env::var("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| web_crate_dir.join("../target"));
-    let artifact = target_dir.join("wasm32-unknown-unknown/web-release/pixel8_web.wasm");
-    std::fs::read(&artifact)
-        .with_context(|| format!("reading web player at {}", artifact.display()))
+    let artifacts = compiler_artifacts(&output.stdout);
+    let player =
+        player_path(&artifacts).context("cargo did not say where it put the web player")?;
+    std::fs::read(player).with_context(|| format!("reading web player at {}", player.display()))
+}
+
+/// Cargo's messages about the crates that it compiled, out of all that it
+/// wrote to its standard output.
+fn compiler_artifacts(cargo_output: &[u8]) -> Vec<Value> {
+    String::from_utf8_lossy(cargo_output)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .filter(|message| message["reason"] == "compiler-artifact")
+        .collect()
+}
+
+/// Where cargo put the player. This depends on cargo's configuration and
+/// environment, so only cargo itself can tell.
+fn player_path(artifacts: &[Value]) -> Option<&Path> {
+    artifacts
+        .iter()
+        .filter(|artifact| artifact["target"]["name"] == "pixel8_web")
+        .flat_map(files)
+        .find(|file| {
+            file.extension()
+                .is_some_and(|extension| extension == "wasm")
+        })
+}
+
+/// The files that cargo made when it compiled a crate.
+fn files(artifact: &Value) -> impl Iterator<Item = &Path> {
+    artifact["filenames"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(Path::new)
 }
 
 /// Fill the wrapper page in: the two base64 payloads and, when
@@ -480,6 +515,21 @@ mod tests {
     #[test]
     fn html_is_escaped() {
         assert_eq!(escape_html("a<b>&c"), "a&lt;b&gt;&amp;c");
+    }
+
+    #[test]
+    fn player_is_where_cargo_says() {
+        let output = br#"
+{"reason":"compiler-artifact","target":{"name":"wasmi"},"filenames":["/a/x.rlib"]}
+Not all lines have to be messages.
+{"reason":"build-script-executed","package_id":"libm"}
+{"reason":"compiler-artifact","target":{"name":"pixel8_web"},"filenames":["/b/x.rlib","/b/x.wasm"]}
+{"reason":"build-finished","success":true}
+"#;
+        let artifacts = compiler_artifacts(output);
+        assert_eq!(artifacts.len(), 2);
+        assert_eq!(player_path(&artifacts), Some(Path::new("/b/x.wasm")));
+        assert_eq!(player_path(&artifacts[..1]), None);
     }
 
     #[test]

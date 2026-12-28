@@ -30,6 +30,7 @@ winit = { workspace = true, optional = true }
 wgpu = { workspace = true, optional = true }
 pollster = { workspace = true, optional = true }
 arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
+serde_json.workspace = true
 
 [dev-dependencies]
 # Hand-written WAT carts for shell tests, as in pixel8-runtime's VM tests.
