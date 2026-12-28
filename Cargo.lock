@@ -1857,7 +1857,7 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pixel8"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "heapless",
  "serde_json",
@@ -1865,7 +1865,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8-console"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "arboard",
@@ -1879,7 +1879,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8-player"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -1893,7 +1893,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8-runtime"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "base64",
@@ -1909,7 +1909,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8-tui"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anyhow",
  "crossterm",
@@ -1922,7 +1922,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8-web"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "pixel8-runtime",
  "wat",
@@ -1930,7 +1930,7 @@ dependencies = [
 
 [[package]]
 name = "pixel8-web-editor"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "pixel8-runtime",
  "serde",
