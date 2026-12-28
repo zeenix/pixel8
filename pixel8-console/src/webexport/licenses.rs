@@ -160,8 +160,11 @@ fn standard_library() -> Library {
         UNICODE_LICENSE,
         // The basic operations that the compiler needs, such as 128-bit divisions.
         COMPILER_BUILTINS_LICENSE,
-        // The mathematical functions in `compiler_builtins`.
+        // The mathematical functions in `compiler_builtins`. The license of `libm` only names the
+        // authors of some parts and leaves their notices in the source files. `LIBM_NOTICES` has
+        // copies of these from Rust 1.88, the oldest version that can build the player, to 1.101.
         LIBM_LICENSE,
+        LIBM_NOTICES,
     ];
     Library {
         name: "The Rust standard library".to_string(),
@@ -261,6 +264,8 @@ const UNICODE_LICENSE: &str = include_str!("licenses/Unicode-3.0.txt");
 const COMPILER_BUILTINS_LICENSE: &str = include_str!("licenses/compiler-builtins.txt");
 
 const LIBM_LICENSE: &str = include_str!("licenses/libm.txt");
+
+const LIBM_NOTICES: &str = include_str!("licenses/libm-notices.txt");
 
 const NO_LICENSE: &str = "No license text in the package.";
 
@@ -370,6 +375,7 @@ mod tests {
             ("The Rust standard library", UNICODE_LICENSE),
             ("The Rust standard library", COMPILER_BUILTINS_LICENSE),
             ("libm 1.2.3, The Rust standard library", LIBM_LICENSE),
+            ("The Rust standard library", LIBM_NOTICES),
         ] {
             let text = format!("\n{titles}\n\n{}\n", text.trim_end());
             assert!(comment.contains(&text), "{text}");
