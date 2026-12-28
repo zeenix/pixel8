@@ -41,8 +41,9 @@ raw evdev button indices via `PIXEL8_SELECT` / `PIXEL8_START`.
 
 ## Installing on the device (ArkOS / ROCKNIX style)
 
-1. Build the bundle (see below) or grab the `pixel8-handheld` artifact
-   from CI. It contains:
+1. Download `pixel8-handheld-<version>.zip` from the newest
+   [`pixel8-player` release](https://github.com/zeenix/pixel8/releases?q=%22pixel8-player%22)
+   and unpack it, or build the bundle yourself (see below). It contains:
 
    ```text
    Pixel8.sh                 launcher (picks the right binary)
