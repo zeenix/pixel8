@@ -40,23 +40,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libasound2-dev
 
-      # Debug builds: this host run only smoke-tests that the player and the
-      # exporter work; the shipped handheld binaries are the static musl
-      # --release cross-builds below. Reusing the debug artifacts `cargo test`
-      # just compiled keeps this step fast.
-      - name: Host smoke test
+      # Debug build: this player is only for the tests on the host; the shipped
+      # handheld binaries are the static musl --release cross-builds below.
+      # Reusing the debug artifacts `cargo test` just compiled keeps this step
+      # fast.
+      - name: Test the player on the host
         run: |
           cargo test -p pixel8-player
           cargo build -p pixel8-player
-          cargo build -p pixel8-console --no-default-features
-          ./target/debug/pixel8 export examples/platformer /tmp/platformer.png
-          ./target/debug/pixel8-player --smoke 60 /tmp/platformer.png
-
-      - name: Cross-build the static musl ports bundle
-        run: ./scripts/build-handheld.sh dist/handheld
 
       - name: Add the example carts to the bundle
         run: ./scripts/build-example-carts.sh dist/handheld/pixel8/carts
+
+      # The player fails if a cart does not load, does not start or crashes.
+      - name: Smoke-test the carts in the bundle
+        run: |
+          for cart in dist/handheld/pixel8/carts/*.png; do
+            ./target/debug/pixel8-player --smoke 60 "$cart"
+          done
+
+      - name: Cross-build the static musl ports bundle
+        run: ./scripts/build-handheld.sh dist/handheld
 
       - uses: actions/upload-artifact@v7
         id: bundle
