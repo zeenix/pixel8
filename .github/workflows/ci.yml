@@ -180,20 +180,28 @@ jobs:
       - run: cargo test -p pixel8-player --no-default-features
       - run: cargo test -p pixel8-player --no-default-features --features kms
       # The handheld bundle needs the license texts of all libraries in the KMS
-      # player and in the example carts, but it is usually built only for a
-      # release. Catch a missing text here before merge. (On x86_64, the player
-      # has the same libraries as on the handhelds.)
-      - name: Check the license texts for the handheld bundle
+      # player, but it is usually built only for a release. Catch a missing text
+      # here before merge. (On x86_64, the player has the same libraries as on
+      # the handhelds.)
+      - name: Check the license texts of the player for the handheld bundle
         shell: bash
         run: |
-          player=x86_64-unknown-linux-gnu cart=wasm32-unknown-unknown
+          player=x86_64-unknown-linux-gnu
           cargo check -p pixel8-player --no-default-features --features kms \
             --target $player --message-format=json-render-diagnostics |
             ./scripts/license-texts.sh $player > /dev/null
-          for manifest in examples/*/Cargo.toml; do
-            cargo check --manifest-path "$manifest" --target $cart \
-              --message-format=json-render-diagnostics
-          done | ./scripts/license-texts.sh $cart > /dev/null
+      # The workflow that builds the bundle for a release also fails if an example
+      # cart does not work in the player, or if the script does not find the
+      # license text of a library in the carts. It starts after the crates are
+      # published, so catch this here before merge. (`--smoke` runs the player
+      # without a display, so this does not test the KMS backend.)
+      - name: Smoke-test the example carts for the handheld bundle
+        run: |
+          ./scripts/build-example-carts.sh target/example-carts
+          cargo build -p pixel8-player --no-default-features --features kms
+          for cart in target/example-carts/*.png; do
+            ./target/debug/pixel8-player --smoke 60 "$cart"
+          done
       # `cargo console` and shipped players are optimized builds, and wasmi picks
       # its dispatch backend by opt-level: pin the stress cart's trip point there too.
       - run: >-
