@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.4 - 2026-12-29
+
+The code is the same as in 0.2.3.
+
+### ✨ Added
+- Add the texts of the GPL and its exception for generated files to the package.
+
+### 📦 Dependencies
+- Update quick-xml to 0.41.0 and wayland-scanner to 0.31.11. The first one fixes two
+  denial-of-service bugs (RUSTSEC-2026-0194 and RUSTSEC-2026-0195). Pixel8 was not affected, because
+  it only uses quick-xml at build time.
+
 ## 0.2.3 - 2026-12-28
 
 Web exports made with 0.2.2 lack a few license notices from the Rust standard library. If you have
