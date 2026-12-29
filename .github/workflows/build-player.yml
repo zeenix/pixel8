@@ -1,27 +1,20 @@
 # Build the handheld cart player as fully-static musl binaries for
 # aarch64/armv7 devices (PowKiddy RGB10S, Anbernic RG351/353, ...),
 # smoke-test the same code on the host, and upload a ready-to-copy
-# ports bundle as an artifact. Runs on demand and when a
-# pixel8-player release is published (release-plz tags each crate
-# on its own; the handheld job below filters to just that one).
-# On the tag of such a release, the bundle and its checksum are also
-# attached to it.
+# ports bundle as an artifact. Runs on demand, and release.yml starts
+# it on the tag of each pixel8-player release. On such a tag, the
+# bundle and its checksum are also attached to the release.
 
 name: build handheld player
 
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: read
 
 jobs:
   handheld:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      startsWith(github.event.release.tag_name, 'pixel8-player-')
     runs-on: ubuntu-latest
     outputs:
       bundle-id: ${{ steps.bundle.outputs.artifact-id }}
