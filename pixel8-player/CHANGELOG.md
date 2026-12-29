@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.4 - 2026-12-29
+
+### ✨ Added
+- Add the texts of the GPL and its exception for generated files to the package.
+
+### 📦 Dependencies
+- Update quick-xml to 0.41.0 and wayland-scanner to 0.31.11. The first one fixes two
+  denial-of-service bugs (RUSTSEC-2026-0194 and RUSTSEC-2026-0195). Pixel8 was not affected, because
+  it only uses quick-xml at build time.
+
+### 🐛 Fixed
+- Make `pixel8-player --smoke`, which runs a cart without a display, exit with a nonzero status if
+  the file is not a valid cart, or if the cart does not start or crashes. In 0.2.3, the status was 0
+  in these cases, so scripts could not detect them.
+
 ## 0.2.3 - 2026-12-28
 
 The bundle for handhelds now has the license texts of the player, its libraries and the example
